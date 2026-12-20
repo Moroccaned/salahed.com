@@ -1,0 +1,97 @@
+{
+  "_comment": "Everything public on salahed.com that is not a long-form page lives here. Edit, run `python3 build.py`, and push. [[n: ...]] in any text field becomes a numbered margin note. Write only what you can source.",
+
+  "site": {
+    "domain": "salahed.com",
+    "url": "https://salahed.com",
+    "name": "Salahed",
+    "title": "Salahed: AI systems and software that check their own work",
+    "description": "Salahed builds supervised AI coding-agent systems and data tools that verify what they produce, with a background in IT support, service management and testing.",
+    "locale": "en",
+    "updated": "2026-12-20"
+  },
+
+  "person": {
+    "name": "Salahed",
+    "same_as": []
+  },
+
+  "contact": {
+    "email": "hello@salahed.com",
+    "_email_confirmed": "Set to true only after a test message to this address has arrived. The publish workflow refuses to deploy until then, and security.txt is left out.",
+    "email_confirmed": false,
+    "links": [
+      { "label": "GitHub", "url": "" },
+      { "label": "LinkedIn", "url": "" }
+    ]
+  },
+
+  "hero": {
+    "who": "Salahed",
+    "role": "Engineer · AI systems and software quality",
+    "headline": "Software that <em>has to be</em> right.",
+    "lede": "I build supervised AI coding-agent systems and data tools that check their own output. I got here through IT support, IT service management and software testing, where the job is finding out whether things really do what they claim.",
+    "reading_note": "Claims about my projects carry a numbered note naming the record they come from. Most of those records are private. Ask, and I'll walk you through them."
+  },
+
+  "index": [
+    {
+      "no": "01",
+      "name": "Ruqora",
+      "slug": "ruqora",
+      "domain": "Market intelligence",
+      "summary": "Read-only research engine for new Solana tokens. It reads pool reserves from the chain, judges established pools on their own trajectory, and judges new launches on creator record and launch structure.",
+      "state": "Research beta · paper trading"
+    },
+    {
+      "no": "02",
+      "name": "Eddyvora",
+      "slug": "eddyvora",
+      "domain": "AI engineering",
+      "summary": "My AI engineering and personal-assistant system: autonomous agents, supervised. Coding agents work in sandboxes. A supervisor scans, commits and tests their work, and larger changes wait for my approval.",
+      "state": "Private · in active use"
+    }
+  ],
+
+  "also": [
+    { "name": "CatalogFerry", "summary": "catalog and document processing" },
+    { "name": "Frachtio", "summary": "logistics and transport software" }
+  ],
+  "also_note": "Not written up here yet. Ask if either is relevant to you.",
+
+  "principles": [
+    {
+      "title": "Safe by construction, not by promise.",
+      "body": "Ruqora is read-only: there is no wallet and no private key anywhere in the project, so it cannot trade or move funds.[[n: Ruqora README: “It is read-only. There is no wallet and no private key anywhere in this project, so it cannot trade or move funds by construction.”]] Eddyvora is never permitted to sign transactions or trade, and changes to its own code are proposals until I approve them.[[n: Eddyvora standing constraints (private): self-modification is proposal-only; wallet signing and trading never.]]"
+    },
+    {
+      "title": "Evidence before claims.",
+      "body": "Eddyvora stores a lesson as verified only when there is evidence for it. Approaches that failed are marked <span class=\"smallcaps\">do not repeat</span>.[[n: Eddyvora Knowledge Core (private). Lessons are recorded when engineering tasks finish.]] Ruqora's documentation has a section called “Honest limits”, listing what the system cannot see alongside what it can."
+    },
+    {
+      "title": "Small, reversible changes.",
+      "body": "Ruqora releases ship one change at a time. Each one is checked against what is actually running, verified after it goes live, and comes with a way back.[[n: Ruqora release procedure (private owner records). Operational details are deliberately left out of this site.]]"
+    }
+  ],
+
+  "background": {
+    "body": "Before building software I worked in IT support and IT service management, then in software testing, then in automation. AI development grew out of that. I ask an agent the same question I used to ask of a release: does it actually work, and how do we know?",
+    "international": "I have an international background and work in more than one language.",
+    "languages": []
+  },
+
+  "engage": {
+    "intro": "Write to me about any of these.",
+    "intents": [
+      { "id": "role", "label": "Roles", "subject": "Role", "body": "Engineering roles in AI systems, automation, QA or reliability. Remote or international." },
+      { "id": "consulting", "label": "Consulting", "subject": "Consulting", "body": "Agent workflows, test automation and data pipelines that need to be trustworthy." },
+      { "id": "partnership", "label": "Partnerships", "subject": "Partnership", "body": "Building something together, or bringing one of my products into yours." },
+      { "id": "investment", "label": "Investment", "subject": "Investment", "body": "Early conversations about where Ruqora or Eddyvora could go next. Ruqora is a research beta and Eddyvora is a private tool, and I will tell you exactly where each one stands." }
+    ]
+  },
+
+  "colophon": {
+    "made_with": "Built with Eddyvora, my supervised coding-agent system, from my brief and project records. Static HTML and CSS, no JavaScript.",
+    "type": "Set in Newsreader and JetBrains Mono (SIL Open Font License)."
+  }
+}

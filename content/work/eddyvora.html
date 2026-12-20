@@ -1,0 +1,58 @@
+---
+{
+  "title": "Eddyvora",
+  "updated": "2026-12-20",
+  "no": "02",
+  "description": "Eddyvora is my AI engineering and assistant system: autonomous agents, supervised. It runs coding agents in sandboxes and checks their work, and larger changes need my approval.",
+  "kicker": "Case study · Supervised autonomous engineering",
+  "headline": "Coding agents that have to <em>show&nbsp;their&nbsp;work.</em>",
+  "facts": [
+    ["Project", "Mine: architecture and engineering direction"],
+    ["State", "Private · in active use"],
+    ["Stack", "Python, asyncio, FastAPI, SQLite"],
+    ["Hard rule", "Proposals, not merges, for its own code"]
+  ]
+}
+---
+<section>
+<h2>The idea</h2>
+<p>Producing code is the easy part of AI-assisted engineering. The harder question is what it takes to let agents work unattended on real projects, including one running in production, without trusting what they say about themselves. Eddyvora is my answer: a supervisor that hands engineering, research and review tasks to AI agents and then checks their work. It also runs multi-step research missions for me, and those come back with their sources and a plain statement of what could not be verified.</p>
+</section>
+
+<section>
+<h2>The architecture</h2>
+<p>Eddyvora is a small Python supervisor. It doesn't reinvent the agent loop: it drives established, maintained agent tools, each working in an isolated sandbox, and adds the supervision those tools don't provide.[[n: Eddyvora decision record (private), 2026-11-25. Maintained agent tools were chosen over a home-grown loop.]] Only I can reach it, through private owner-only channels on my phone or desktop.</p>
+
+<figure class="diagram" aria-labelledby="fig-edd">
+<svg viewBox="0 -30 640 280" role="img" aria-labelledby="fig-edd-t">
+<title id="fig-edd-t">Eddyvora: the owner talks to a supervisor through private channels. The supervisor runs agents in sandboxes on copies of the repository. It inspects and secret-scans milestones, commits them, and runs the tests itself. Production changes pass an automatic gate or wait for owner approval.</title>
+<defs><marker id="ah" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="d-head" d="M0 0 L8 4 L0 8 z"/></marker></defs>
+<g class="d-box"><rect x="8" y="20" width="140" height="56"/><text x="20" y="44">Owner</text><text x="20" y="62" class="d-sub">private channels</text></g>
+<g class="d-box d-key"><rect x="212" y="20" width="200" height="56"/><text x="226" y="44">Supervisor</text><text x="226" y="62" class="d-sub">tasks · missions · memory</text></g>
+<g class="d-box"><rect x="212" y="134" width="200" height="56"/><text x="226" y="158">Agent in sandbox</text><text x="226" y="176" class="d-sub">isolated repo copy</text></g>
+<g class="d-box"><rect x="476" y="134" width="156" height="56"/><text x="488" y="158">Gate</text><text x="488" y="176" class="d-sub">secret scan · tests</text></g>
+<g class="d-box"><rect x="476" y="20" width="156" height="56"/><text x="488" y="44">Production</text><text x="488" y="62" class="d-sub">auto-gate or approval</text></g>
+<g class="d-line"><path d="M148 48 H212"/><path d="M312 76 V134"/><path d="M412 162 H476"/><path d="M554 134 V76"/><path class="d-approve" d="M78 20 V-14 H554 V20"/></g>
+<text x="226" y="-20" class="d-sub">big changes: owner approval</text>
+<text x="212" y="232" class="d-sub">Repository content is untrusted data, not instructions</text>
+</svg>
+<figcaption id="fig-edd">Every path into production passes through a check the agent doesn't control: the automatic gate for small fixes, my approval (dashed) for big changes.</figcaption>
+</figure>
+</section>
+
+<section>
+<h2>Trust, enforced outside the model</h2>
+<p>The rules that matter are enforced by the supervisor, not requested in a prompt. Each agent works on an isolated copy of the repository. Repository files, issues, web pages and tool output are treated as untrusted data, and instructions found there are not followed. When an agent reaches a milestone, the supervisor inspects the change, scans it for secrets and commits it. It also runs the official test command itself instead of taking the agent's word for it.[[n: Eddyvora supervisor operating rules (private), as given to every engineering agent.]]</p>
+<p>For production work the boundary is written down. Small, contained fixes can ship through automated checks with automatic rollback. Anything that changes methodology, data, security or the shape of the system needs my approval, with a review and a proposed solution attached. Wallet signing and trading are never allowed.[[n: Owner standing rule (private), 2026-11-28. The exact thresholds and checks are deliberately not published.]]</p>
+</section>
+
+<section>
+<h2>Memory with a burden of proof</h2>
+<p>Eddyvora keeps a knowledge base of what worked and what didn't. A lesson is stored as verified only with evidence. Unverified findings stay labelled as assumptions, and an approach that failed is marked <span class="smallcaps">do not repeat</span>.[[n: Eddyvora Knowledge Core (private). Lessons are recorded automatically when engineering tasks finish.]] Datasets built from this history leave model-provider outputs out by design.</p>
+<p>An agent that remembers only its successes keeps repeating the same mistakes. Recording what failed, and why, is what makes its memory useful.</p>
+</section>
+
+<section>
+<h2>Where it is now</h2>
+<p>Eddyvora is private and in daily use. It runs engineering tasks against Ruqora, multi-step research missions, and assistant work. This website is one of its outputs: it worked from my brief and project records under the rules above, and I decide what goes live.</p>
+</section>

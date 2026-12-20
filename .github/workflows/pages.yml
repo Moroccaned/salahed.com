@@ -1,0 +1,58 @@
+# Tests, builds and publishes salahed.com to GitHub Pages on every push to main.
+# GitHub only runs workflows from a repository's root .github/, so this runs once the site
+# is in its own repository: `python3 tools/export_repo.py <dir>` creates it (HOSTING.md, step 1).
+# Nothing is published unless every check below passes.
+name: Publish salahed.com
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        # page dates come from the content files ("updated"), not git history,
+        # so a shallow checkout is fine
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build-level tests
+        run: |
+          python -m pip install --quiet pytest==8.3.4
+          python -m pytest -q -p no:cacheprovider tests
+      - name: Preview build for the browser check
+        run: python build.py dist
+      - name: Browser check (layout, keyboard, contrast, notes, performance)
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium-headless-shell
+          node tests/browser_check.mjs dist
+      - name: Release build (refuses an unconfirmed contact address)
+        run: python build.py --release dist
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
+        with:
+          path: dist
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

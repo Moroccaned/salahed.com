@@ -1,0 +1,12 @@
+{
+  "name": "salahed-site-checks",
+  "private": true,
+  "description": "Dev and CI only: the browser QA in tests/browser_check.mjs. The site itself has no JavaScript and no dependencies.",
+  "type": "module",
+  "scripts": {
+    "check:browser": "node tests/browser_check.mjs dist"
+  },
+  "devDependencies": {
+    "playwright": "1.65.1"
+  }
+}

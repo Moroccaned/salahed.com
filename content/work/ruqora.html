@@ -1,0 +1,74 @@
+---
+{
+  "title": "Ruqora",
+  "updated": "2026-12-20",
+  "no": "01",
+  "description": "Ruqora is a read-only research engine for new Solana tokens. It reads pool liquidity from the chain and judges each pool on its trajectory, not a snapshot.",
+  "kicker": "Case study · Market intelligence",
+  "headline": "Reading the chain,<br> <em>not&nbsp;the&nbsp;cache.</em>",
+  "facts": [
+    ["Project", "Mine: product and engineering direction"],
+    ["State", "Research beta · paper trading only"],
+    ["Stack", "Python, SQLite (WAL), Solana JSON-RPC, Streamlit"],
+    ["Hard rule", "No wallet, no keys. It cannot trade."]
+  ]
+}
+---
+<section>
+<h2>The problem</h2>
+<p>New Solana tokens live and die in minutes. A rug pull, where the creator drains the pool, can be over in less time than a cached market API takes to update. The project that became Ruqora began with a bot that reported a token as healthy just before it was rugged, and with the question of why.</p>
+<p>There were two causes. First, the market API behind the old bot was cached: polled every two seconds, it returned byte-identical data for ten cycles in a row.[[n: Ruqora engineering notes, measured directly. The API's aggregates move every 20–30 seconds.]] Second, a single snapshot can't show a trend. A pool holding $30k looks the same whether that money is arriving or leaving.</p>
+</section>
+
+<section>
+<h2>The approach</h2>
+<p>For pools whose reserves live in the pool account, Ruqora reads the actual SOL reserve from the chain. It reads every watched pool in one batched <code>getMultipleAccounts</code> call, which takes about 0.6 seconds for the whole watchlist whether it holds ten tokens or ninety.[[n: Ruqora README, “What DOCBOT does instead”. DOCBOT is the project's earlier name (owner).]] That is what makes a fast loop affordable on a free public RPC.</p>
+<p>Once a token has a history, every judgement is made against that history: how far the pool has fallen from its peak, how much left in the last 90 seconds, and whether buys are arriving with no sells. A pool that is 40% drained is dying even while its absolute liquidity still reads as healthy. The old logic could not see that case, and it is now a fixed scenario in the offline self-test.</p>
+
+<figure class="diagram" aria-labelledby="fig-ruqora">
+<svg viewBox="0 0 640 300" role="img" aria-labelledby="fig-ruqora-t">
+<title id="fig-ruqora-t">Ruqora's loop: chain reads, a launch feed and market data go to the engine, which judges each token on its history, stores state, and feeds a read-only dashboard and a paper wallet.</title>
+<defs><marker id="ah" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="d-head" d="M0 0 L8 4 L0 8 z"/></marker></defs>
+<g class="d-box"><rect x="8" y="24" width="150" height="56"/><text x="20" y="48">Solana RPC</text><text x="20" y="66" class="d-sub">batched reserves</text></g>
+<g class="d-box"><rect x="8" y="120" width="150" height="56"/><text x="20" y="144">Launch feed</text><text x="20" y="162" class="d-sub">coins ~4 s old</text></g>
+<g class="d-box"><rect x="8" y="216" width="150" height="56"/><text x="20" y="240">Market API</text><text x="20" y="258" class="d-sub">discovery · fallback</text></g>
+<g class="d-box d-key"><rect x="236" y="62" width="170" height="84"/><text x="250" y="90">Engine</text><text x="250" y="110" class="d-sub">vitals · forensics</text><text x="250" y="128" class="d-sub">self-calibration</text></g>
+<g class="d-box"><rect x="484" y="24" width="148" height="56"/><text x="496" y="48">Dashboard</text><text x="496" y="66" class="d-sub">read-only</text></g>
+<g class="d-box"><rect x="484" y="128" width="148" height="56"/><text x="496" y="152">Paper wallet</text><text x="496" y="170" class="d-sub">no keys exist</text></g>
+<g class="d-line"><path d="M158 52 H200 V92 H236"/><path d="M158 148 H200 V104 H236"/><path d="M158 244 H210 V128 H236"/><path d="M406 92 H446 V52 H484"/><path d="M406 116 H446 V156 H484"/></g>
+<text x="236" y="266" class="d-sub">SQLite in WAL mode: the UI reads while the engine writes</text>
+</svg>
+<figcaption id="fig-ruqora">The loop. Nothing on the right side of this diagram can send a transaction.</figcaption>
+</figure>
+</section>
+
+<section>
+<h2>Judging a coin with no history</h2>
+<p>A thirty-second-old coin has no trend to measure. So for new launches Ruqora weighs different evidence: mostly the creator's track record across previous launches and real inflow into its bonding curve (the automated pricing contract a new coin trades on until it “graduates” to a regular exchange pool), with a small weight on presentation. Structural checks then look for things no liquidity chart can show. They look for bundled buying in the creation slot, holder concentration and a large creator bag, meaning a share of supply the creator kept and could sell into buyers.</p>
+<p>One live example shows why the structural checks matter. A token from a creator with a strong record and healthy inflow had 258 transactions in its creation slot, and its top ten holders owned 90% of the circulating supply. Its Promise score, on a 0–100 scale, was 0.[[n: Ruqora README, “Launch forensics”, real example from a live run.]] Creator reputation alone would have ranked it highly.</p>
+</section>
+
+<section>
+<h2>A model that corrects me</h2>
+<p>Every threshold started as a hand-written guess. Ruqora records what it predicted, settles the outcome 45 minutes later, and re-weights its own signals. It uses naive Bayes over bucketed features. I chose that over a fitted model because it works on tiny samples, every weight is a readable number, and with no data it falls back to exactly the previous behaviour.</p>
+<p>It has already overruled me once. A creator tier I had written as positive went 0 wins in 27, and the model now gives it a negative weight.[[n: Ruqora README, “It learns from its own mistakes”.]] Two statistical details keep it honest. Corrections are applied as departures from the base rate, because only about 1.6% of launches graduate. Smoothing is proportional to each bucket's frequency, so an uninformative bucket weighs exactly zero.</p>
+</section>
+
+<section>
+<h2>Honest limits</h2>
+<p>The README lists what Ruqora cannot do next to what it can:</p>
+<ul class="limits">
+<li>It catches a drain while it happens, within roughly one fast cycle of about 3 seconds plus block time. It does not predict a rug before it starts.</li>
+<li>Pools whose reserves live outside the pool account have no on-chain fast path. Ruqora says so on the card and falls back to a market API for those.</li>
+<li>The learning layer predicts one thing, graduation off the bonding curve. It does not predict price, and a high score is not a buy signal.</li>
+<li>Creator reputation covers pump.fun launches only, because that is where the history can be queried.</li>
+<li>Bundle detection is strong evidence of a bundle. It does not prove the buyers were the creator's own wallets.</li>
+<li>The paper wallet charges a 1% fee per side and price impact scaled to the pool. Assuming perfect fills produces flattering nonsense.[[n: Measured effect: $10 into a $50,000 pool costs 1.0%; the same $10 into a $100 pool costs 10.1%.]]</li>
+<li>A clean diagnosis is not a safe token. Nothing here is financial advice.</li>
+</ul>
+</section>
+
+<section>
+<h2>Operations</h2>
+<p>Ruqora runs as an always-on service. Releases are small, one change at a time, each checked against what is actually running and shipped with a way back. A change that misbehaves after release is rolled back automatically. Several lessons came out of running it in production. Probe CDN propagation with cache-busted URLs before trusting the canonical ones. Compare ETags weakly behind a CDN. And never fix a public health check by hiding its warnings.[[n: Ruqora engineering lessons, recorded after past releases.]]</p>
+</section>

@@ -1,0 +1,402 @@
+"""Build-level tests for salahed.com.
+
+They run from this repository (python -m pytest tests) and, while the site lives inside
+the Ruqora repository, from there too via tests/test_salahed_site.py. These tests build it into a temp directory and check the things that would quietly rot:
+broken internal links, third-party requests, missing metadata, secrets in anything that
+would be published, an export that copies more than it should, and the site's own rule that notes are numbered and present.
+"""
+import datetime
+import importlib.util
+import json
+import re
+from html.parser import HTMLParser
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def _load_build():
+    spec = importlib.util.spec_from_file_location("salahed_build", ROOT / "build.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+class _Collect(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.refs, self.ids, self.h1, self.tags = [], [], 0, []
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        self.tags.append((tag, a))
+        if tag == "h1":
+            self.h1 += 1
+        if "id" in a:
+            self.ids.append(a["id"])
+        for k in ("href", "src"):
+            if a.get(k):
+                self.refs.append((tag, a, a[k]))
+
+
+@pytest.fixture(scope="module")
+def dist(tmp_path_factory):
+    out = tmp_path_factory.mktemp("salahed") / "dist"
+    report = _load_build().build(out)
+    return out, report
+
+
+def _pages(out):
+    return sorted(out.rglob("*.html"))
+
+
+def test_builds_every_page(dist):
+    out, report = dist
+    for p in ("index.html", "work/ruqora/index.html", "work/eddyvora/index.html", "now/index.html", "404.html"):
+        assert (out / p).is_file(), p
+    for f in ("robots.txt", "sitemap.xml", "CNAME", "og.png", "favicon.svg", "apple-touch-icon.png",
+              "site.webmanifest"):
+        assert (out / f).is_file(), f
+    assert (out / "CNAME").read_text().strip() == "salahed.com"
+    # small by design: HTML + CSS + JS per page, fonts excluded
+    assert all(b < 80 * 1024 for b in report.values()), report
+
+
+def test_metadata_on_every_page(dist):
+    out, _ = dist
+    for page in _pages(out):
+        doc = page.read_text(encoding="utf-8")
+        c = _Collect()
+        c.feed(doc)
+        assert re.search(r'<html lang="en">', doc), page
+        assert re.search(r"<title>[^<]{10,}</title>", doc), page
+        assert re.search(r'<meta name="description" content="[^"]{30,}">', doc), page
+        if page.name == "404.html":
+            assert '<meta name="robots" content="noindex">' in doc and "canonical" not in doc
+        else:
+            assert 'rel="canonical" href="https://salahed.com/' in doc, page
+        assert "Content-Security-Policy" in doc, page
+        assert c.h1 == 1, f"{page}: exactly one h1"
+        assert len(c.ids) == len(set(c.ids)), f"{page}: duplicate ids"
+        assert "%%WEIGHT%%" not in doc and "[[n:" not in doc, page
+        for m in re.finditer(r'<script type="application/ld\+json">(.*?)</script>', doc, re.S):
+            json.loads(m.group(1))
+
+
+def test_internal_links_resolve_and_nothing_is_third_party(dist):
+    out, _ = dist
+    for page in _pages(out):
+        c = _Collect()
+        c.feed(page.read_text(encoding="utf-8"))
+        ids = set(c.ids)
+        for tag, attrs, ref in c.refs:
+            if ref.startswith(("mailto:", "#")):
+                if ref.startswith("#") and len(ref) > 1:
+                    assert ref[1:] in ids, f"{page}: dangling {ref}"
+                continue
+            if ref.startswith("http"):
+                # outbound links are fine; loading anything from elsewhere is not
+                assert tag == "a" or attrs.get("rel") == "canonical", f"{page}: third-party load {ref}"
+                continue
+            path = ref.split("#")[0]
+            target = out / path.lstrip("/")
+            if path.endswith("/"):
+                target = target / "index.html"
+            assert target.exists(), f"{page}: broken {ref}"
+
+
+def test_notes_are_numbered_in_order(dist):
+    out, _ = dist
+    for page in ("index.html", "work/ruqora/index.html", "work/eddyvora/index.html"):
+        doc = (out / page).read_text(encoding="utf-8")
+        nums = [int(n) for n in re.findall(r'class="sn-ref" aria-label="Note (\d+)"', doc)]
+        assert nums and nums == list(range(1, len(nums) + 1)), page
+
+
+# Generic secret shapes only. Patterns that name the owner's private systems are kept out of
+# this (public) repository; the private repository checks the full export against them.
+# Each pattern is split so this file never matches itself.
+SECRETS = re.compile("|".join([
+    "-----" + "BEGIN [A-Z ]*PRIVATE KEY",
+    "AK" + "IA[0-9A-Z]{16}",                          # AWS access key id
+    "gh" + "[pousr]_[A-Za-z0-9]{30,}",                # GitHub tokens
+    "github" + "_pat_[A-Za-z0-9_]{30,}",
+    "xox" + "[abprs]-[A-Za-z0-9-]{10,}",              # Slack
+    "sk-" + "(?:ant-|proj-)?[A-Za-z0-9_-]{24,}",      # OpenAI / Anthropic style keys
+    "AI" + "za[0-9A-Za-z_-]{35}",                     # Google API key
+    r"\b\d{8,10}:" + "AA[0-9A-Za-z_-]{30,}",          # chat-bot tokens
+    r"(?i:password|passwd|secret|token|api[_-]?key)\s*[:=]\s*['\"][^'\"\s]{8,}",
+    r"\b10\.\d{1,3}\.\d{1,3}\.\d{1,3}\b|\b192\.168\.\d{1,3}\.\d{1,3}\b",   # private addresses
+]))
+TEXT = {".html", ".txt", ".xml", ".json", ".webmanifest", ".css", ".js", ".md", ".yml", ".mjs", ".py", ".svg"}
+
+
+def _export_module():
+    spec = importlib.util.spec_from_file_location("salahed_export", ROOT / "tools" / "export_repo.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_no_secrets_in_the_published_site_or_the_exported_repository(dist):
+    out, _ = dist
+    # the published output, and every file the export would put in the public repository,
+    # this test file included
+    files = [f for f in out.rglob("*") if f.is_file()]
+    files += [ROOT / rel for rel in _export_module().select(ROOT)]
+    for f in files:
+        if f.suffix in TEXT:
+            hit = SECRETS.search(f.read_text(encoding="utf-8"))
+            assert not hit, f"{f}: {hit.group(0)}"
+
+
+def test_site_ships_no_javascript(dist):
+    out, _ = dist
+    assert not list(out.rglob("*.js"))
+    for page in _pages(out):
+        doc = page.read_text(encoding="utf-8")
+        assert "<script src" not in doc and "script-src 'none'" in doc, page
+
+
+def test_note_parser_edge_cases():
+    b = _load_build()
+    html = b.Notes()("A[[n: see [1]]] and B[[n: two]].")
+    assert 'aria-label="Note 1"' in html and 'aria-label="Note 2"' in html
+    assert "see [1]</span>" in html and "]]" not in html
+    assert b.plain("x[[n: gone]] <em>y</em>&amp;") == "x y&"
+
+
+def test_build_refuses_dangerous_output_dirs(tmp_path):
+    b = _load_build()
+    for bad in (b.ROOT, b.ROOT.parent, Path("/")):
+        with pytest.raises(SystemExit):
+            b.safe_out(bad)
+    keep = tmp_path / "keep"
+    keep.mkdir()
+    (keep / "precious.txt").write_text("x")
+    with pytest.raises(SystemExit):
+        b.safe_out(keep)
+    assert (keep / "precious.txt").exists()
+
+
+def test_every_case_study_has_content_and_a_safe_slug():
+    b = _load_build()
+    cfg = json.loads((ROOT / "content" / "site.json").read_text(encoding="utf-8"))
+    for item in cfg["index"]:
+        assert b.SLUG_RE.fullmatch(item["slug"]), item["slug"]
+        assert (ROOT / "content" / "work" / f"{item['slug']}.html").is_file(), item["slug"]
+
+
+def _cfg():
+    return json.loads((ROOT / "content" / "site.json").read_text(encoding="utf-8"))
+
+
+def test_release_build_refuses_an_unconfirmed_contact_address(tmp_path):
+    b = _load_build()
+    cfg = _cfg()
+    cfg["contact"]["email_confirmed"] = False
+    with pytest.raises(SystemExit, match="not confirmed"):
+        b.build(tmp_path / "rel", release=True, cfg=cfg)
+    assert not (tmp_path / "rel").exists()
+    # a preview build still works, but doesn't point security reports at the address
+    b.build(tmp_path / "preview", cfg=cfg)
+    assert not (tmp_path / "preview" / ".well-known" / "security.txt").exists()
+
+
+def test_confirmed_contact_ships_security_txt(tmp_path):
+    b = _load_build()
+    cfg = _cfg()
+    cfg["contact"]["email_confirmed"] = True
+    b.build(tmp_path / "rel", release=True, cfg=cfg)
+    txt = (tmp_path / "rel" / ".well-known" / "security.txt").read_text()
+    assert f"Contact: mailto:{cfg['contact']['email']}" in txt
+    exp = re.search(r"Expires: (\d{4}-\d{2}-\d{2})", txt).group(1)
+    days = (datetime.date.fromisoformat(exp) - datetime.date.today()).days
+    assert b.SECURITY_TXT_DAYS - 2 <= days <= b.SECURITY_TXT_DAYS + 1
+    assert f"{b.SECURITY_TXT_DAYS} days" in (ROOT / "HOSTING.md").read_text()
+
+
+def test_dates_come_from_content_not_git_or_the_clock(dist):
+    out, _ = dist
+    b = _load_build()
+    cfg = _cfg()
+    expected = {"https://salahed.com/": cfg["site"]["updated"],
+                "https://salahed.com/now/": b.read_page(ROOT / "content" / "now.html")[0]["updated"]}
+    for item in cfg["index"]:
+        meta, _ = b.read_page(ROOT / "content" / "work" / f"{item['slug']}.html")
+        expected[f"https://salahed.com/work/{item['slug']}/"] = meta["updated"]
+        doc = (out / "work" / item["slug"] / "index.html").read_text(encoding="utf-8")
+        assert f'"dateModified": "{meta["updated"]}"' in doc
+    sitemap = (out / "sitemap.xml").read_text()
+    got = dict(re.findall(r"<loc>([^<]+)</loc><lastmod>([^<]+)</lastmod>", sitemap))
+    assert got == expected
+
+
+def test_missing_or_future_dates_fail_the_build():
+    b = _load_build()
+    for bad in (None, "", "December", "2999-01-01"):
+        with pytest.raises(SystemExit):
+            b.content_date(bad, "x")
+    assert b.content_date("2026-01-31", "x") == "2026-01-31"
+
+
+def test_publish_workflow_tests_before_it_deploys():
+    wf = (ROOT / ".github" / "workflows" / "pages.yml").read_text()
+    steps = [wf.index(s) for s in ("python -m pytest", "browser_check.mjs", "build.py --release", "upload-pages-artifact")]
+    assert steps == sorted(steps), "tests and the browser check must run before the release build and upload"
+    assert "needs: build" in wf
+
+
+def test_export_makes_a_self_contained_repository(tmp_path):
+    mod = _export_module()
+    files = set(mod.export(tmp_path / "repo"))
+    for f in (".github/workflows/pages.yml", "build.py", "tests/test_site.py", "tests/browser_check.mjs",
+              "content/site.json", "package.json", "HOSTING.md"):
+        assert f in files, f
+    assert not any(f.startswith(("dist/", "node_modules/")) or "__pycache__" in f for f in files)
+    on_disk = sorted(p.relative_to(tmp_path / "repo").as_posix() for p in (tmp_path / "repo").rglob("*") if p.is_file())
+    assert on_disk == sorted(files)
+    with pytest.raises(SystemExit):
+        mod.export(tmp_path / "repo")          # never overwrites
+
+
+def _fake_site(tmp_path):
+    """A copy of the site with the private clutter a working folder accumulates."""
+    site = tmp_path / "site"
+    for rel in _export_module().select(ROOT):
+        (site / rel).parent.mkdir(parents=True, exist_ok=True)
+        (site / rel).write_bytes((ROOT / rel).read_bytes())
+    for rel in (".env", ".env.local", "notes.md", "private/plan.md", "content/draft-notes.txt",
+                "content/work/.secret.html.swp", "assets/css/id_rsa", "tests/creds.json",
+                ".github/workflows/deploy-token.txt", "content/work/old/ruqora.html", "keys.pem"):
+        (site / rel).parent.mkdir(parents=True, exist_ok=True)
+        (site / rel).write_text("PRIVATE")
+    return site
+
+
+def test_export_copies_only_allowlisted_files(tmp_path):
+    mod = _export_module()
+    site = _fake_site(tmp_path)
+    files = mod.export(tmp_path / "out", root=site)
+    assert files == mod.select(ROOT)                 # exactly the real site's files, nothing added
+    leaked = [p for p in (tmp_path / "out").rglob("*") if p.is_file() and p.read_bytes() == b"PRIVATE"]
+    assert not leaked, leaked
+
+
+@pytest.mark.parametrize("link", ["content/work/extra.html", "notes", "content/linked-dir"])
+def test_export_refuses_symbolic_links(tmp_path, link):
+    mod = _export_module()
+    site = _fake_site(tmp_path)
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (outside / "secret.html").write_text("PRIVATE")
+    target = outside if link.endswith("dir") else outside / "secret.html"
+    (site / link).symlink_to(target)
+    with pytest.raises(SystemExit, match="symbolic link"):
+        mod.export(tmp_path / "out", root=site)
+    assert not (tmp_path / "out").exists()
+
+
+def test_export_leaves_unindexed_case_study_drafts_behind(tmp_path):
+    mod = _export_module()
+    site = _fake_site(tmp_path)
+    (site / "content" / "work" / "unpublished.html").write_text("PRIVATE")
+    files = mod.export(tmp_path / "out", root=site)
+    assert "content/work/unpublished.html" not in files
+    assert not (tmp_path / "out" / "content" / "work" / "unpublished.html").exists()
+    cfg = _cfg()
+    assert {f for f in files if f.startswith("content/work/")} == {
+        f"content/work/{i['slug']}.html" for i in cfg["index"]}
+
+
+def test_export_leaves_unpublished_static_and_asset_files_behind(tmp_path):
+    mod = _export_module()
+    site = _fake_site(tmp_path)
+    for rel in ("static/draft.png", "static/draft.svg", "static/notes.png", "assets/img/draft.png",
+                "assets/img/sketch.svg", "assets/css/old.css", "assets/fonts/notes.md"):
+        (site / rel).parent.mkdir(parents=True, exist_ok=True)
+        (site / rel).write_text("PRIVATE")
+    files = mod.export(tmp_path / "out", root=site)
+    assert files == mod.select(ROOT)
+    leaked = [p for p in (tmp_path / "out").rglob("*") if p.is_file() and p.read_bytes() == b"PRIVATE"]
+    assert not leaked, leaked
+    # the export ships exactly the static files the build publishes
+    assert {f for f in files if f.startswith("static/")} == {f"static/{n}" for n in _load_build().PUBLISH_STATIC}
+
+
+def _build_from(site):
+    """build.py pointed at a copy of the site instead of the real folder."""
+    b = _load_build()
+    b.ROOT, b.CONTENT, b.ASSETS, b.STATIC = site, site / "content", site / "assets", site / "static"
+    return b
+
+
+def test_build_publishes_only_listed_assets(tmp_path):
+    site = _fake_site(tmp_path)
+    for rel in ("static/notes.txt", "static/.env", "static/private/plan.md", "static/draft.png",
+                "assets/fonts/id_rsa", "assets/fonts/private/key.woff2", "assets/fonts/notes.md"):
+        (site / rel).parent.mkdir(parents=True, exist_ok=True)
+        (site / rel).write_text("PRIVATE")
+    out = tmp_path / "dist"
+    _build_from(site).build(out)
+    leaked = [p for p in out.rglob("*") if p.is_file() and p.read_bytes() == b"PRIVATE"]
+    assert not leaked, leaked
+    assert sorted(p.name for p in (out / "assets" / "fonts").iterdir()) == sorted(
+        p.name for p in (ROOT / "assets" / "fonts").iterdir() if p.suffix == ".woff2" or p.name == "LICENSES.txt")
+    for name in _load_build().PUBLISH_STATIC:
+        assert (out / name).read_bytes() == (ROOT / "static" / name).read_bytes()
+
+
+@pytest.mark.parametrize("link", ["static/extra.txt", "static/og.png", "assets/fonts/extra.woff2",
+                                  "assets/fonts/linked-dir", "assets/css/site.css", "content/now.html"])
+def test_build_refuses_symbolic_links(tmp_path, link):
+    site = _fake_site(tmp_path)
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (outside / "secret").write_text("PRIVATE")
+    target = outside if link.endswith("dir") else outside / "secret"
+    if (site / link).exists():
+        (site / link).unlink()
+    (site / link).symlink_to(target)
+    out = tmp_path / "dist"
+    with pytest.raises(SystemExit, match="symbolic link"):
+        _build_from(site).build(out)
+    assert not [p for p in out.rglob("*") if p.is_file() and p.read_bytes() == b"PRIVATE"]
+
+
+def _verify_module():
+    spec = importlib.util.spec_from_file_location("salahed_verify", ROOT / "tools" / "verify_live.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _fake_host(mod, monkeypatch, *, addrs, http_redirects=True):
+    email = mod._site()["contact"]["email"].encode()
+    home = b'<html><link rel="canonical" href="https://salahed.com/"></html>'
+
+    def get(scheme, host, path="/"):
+        if scheme == "http" or host.startswith("www."):
+            return (301, {"location": "https://salahed.com/"}, b"") if http_redirects else (200, {}, home)
+        if path == "/.well-known/security.txt":
+            return 200, {}, b"Contact: mailto:" + email + b"\n"
+        return 200, {}, home
+
+    monkeypatch.setattr(mod, "_get", get)
+    monkeypatch.setattr(mod.socket, "getaddrinfo", lambda *a, **k: [(0, 0, 0, "", (ip, 443)) for ip in addrs])
+
+
+def test_live_check_passes_only_a_correct_deployment(monkeypatch):
+    mod = _verify_module()
+    _fake_host(mod, monkeypatch, addrs=sorted(mod.GITHUB_A))
+    results = mod.run("salahed.com")
+    assert all(ok for _, ok, _ in results), results
+    assert "Manual (not checked by this script)" in mod.record("salahed.com", results)
+
+    # a stale apex record and a missing http→https redirect must each fail
+    _fake_host(mod, monkeypatch, addrs=["203.0.113.7"], http_redirects=False)
+    failed = {n for n, ok, _ in mod.run("salahed.com") if not ok}
+    assert failed == {"apex A records are GitHub Pages", "http://apex redirects to https",
+                      "https://www redirects to apex"}
