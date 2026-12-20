@@ -73,17 +73,18 @@ const OVERFLOW = width => ({
     .slice(0, 3).map(e => `${e.tagName.toLowerCase()}.${e.className} "${e.textContent.trim().slice(0, 20)}"`),
 });
 
-// Poll `read()` until `ok(value)` holds, waiting for a rendered frame between reads, for at most `timeout` ms.
-// Returns the last value read, so the caller still asserts on it (a timeout is a failure, never a skip).
-async function waitFor(page, read, ok, timeout = 3000) {
-  const deadline = Date.now() + timeout;
-  let v = await read();
-  while (!ok(v) && Date.now() < deadline) {
-    await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
-    await page.waitForTimeout(25);
-    v = await read();
+// Wait until `pred(arg)` is truthy in the page, re-evaluating it every 25 ms, for at most `timeout` ms.
+// Playwright enforces the timeout itself (it does not depend on animation frames or timers firing in the page),
+// so the wait is bounded even if rendering is throttled. Returns whether the condition held; the caller
+// asserts on it, so a timeout is a failure, never a skip.
+async function waitFor(page, pred, arg, timeout = 3000) {
+  try {
+    await page.waitForFunction(pred, arg, { timeout, polling: 25 });
+    return true;
+  } catch (e) {
+    if (e.name === 'TimeoutError') return false;
+    throw e;
   }
-  return v;
 }
 
 const srv = await serve();
@@ -160,24 +161,38 @@ try {
           check(!invisible.length, where, `focused but not visible/on screen: ${invisible.slice(0, 3).join(', ')}`);
 
           // phone: notes are collapsed, open on tap and on Space, close again
-          // Each step waits (bounded) for the real end state (checkbox state and rendered note body)
-          // instead of reading it at once: with touch emulation the click a tap synthesises can land a frame
-          // or more later, and a late close-click arriving after Space used to flip the note shut again.
+          // Each step waits (bounded, Playwright-enforced timeout) for the real end state — checkbox state and
+          // rendered note body — instead of reading it at once, and Space is only pressed once the second tap has
+          // fully ended (see the :active wait below), which was the cause of the CI flake.
           if (w < 500 && await page.locator('.sn-ref').count()) {
             const ref = page.locator('.sn-ref').first();
             const toggle = page.locator('.sn-toggle').first();
             const body = page.locator('.sn-body').first();
-            const state = () => body.evaluate(b => {
-              const t = document.querySelector(`.sn-toggle[aria-controls="${b.id}"]`);
-              return { checked: !!t?.checked, shown: getComputedStyle(b).display !== 'none' && b.getBoundingClientRect().height > 0 };
-            });
+            const bodyId = await body.getAttribute('id');
+            // Runs in the page: checkbox state and whether the note body is actually rendered.
+            const STATE = id => {
+              const b = document.getElementById(id);
+              const t = document.querySelector(`.sn-toggle[aria-controls="${id}"]`);
+              return { checked: !!t?.checked, shown: !!b && getComputedStyle(b).display !== 'none' && b.getBoundingClientRect().height > 0 };
+            };
+            const state = () => page.evaluate(STATE, bodyId);
             const settled = async open => {
-              const s = await waitFor(page, state, s => s.checked === open && s.shown === open);
+              // Same condition as STATE, written out because the predicate must be self-contained page code.
+              await waitFor(page, ([id, open]) => {
+                const b = document.getElementById(id);
+                const t = document.querySelector(`.sn-toggle[aria-controls="${id}"]`);
+                const shown = !!b && getComputedStyle(b).display !== 'none' && b.getBoundingClientRect().height > 0;
+                return !!t?.checked === open && shown === open;
+              }, [bodyId, open]);
+              const s = await state(); // assert on a fresh read, whatever the wait returned
               return s.checked === open && s.shown === open;
             };
             check(!(await state()).shown, where, 'note open before tap');
             await ref.tap(); check(await settled(true), where, 'note did not open on tap');
             await ref.tap(); check(await settled(false), where, 'note did not close on second tap');
+            // Chromium holds a tap's :active state for a minimum interval after the tap; if it is cleared between
+            // Space's keydown and keyup, the checkbox's keyboard activation is cancelled. Let the tap fully end first.
+            check(await waitFor(page, () => !document.querySelector(':active')), where, 'tap :active state never cleared');
             await toggle.focus();
             check(await toggle.evaluate(t => document.activeElement === t), where, 'note toggle did not take keyboard focus');
             await page.keyboard.press('Space');
