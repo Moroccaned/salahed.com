@@ -141,7 +141,7 @@
       "name": "Eddyvora",
       "slug": "eddyvora",
       "domain": "AI engineering",
-      "summary": "The AI assistant I built and run on my own server. It helps me build the other products, and it asks me before anything important.",
+      "summary": "The AI assistant I built and run on my own server. It helps me build the other products, and larger changes need my approval.",
       "state": "Private · in daily use",
       "private_note": "Eddyvora runs on my own server and has no public interface. What it does with every change:",
       "private_steps": [
@@ -229,7 +229,7 @@
     "kicker": "Images · Salah Eddine Saadouni",
     "headline": "Things I have <em>seen and made.</em>",
     "lede": "Polaroids shot on location in Morocco and Poland since 2020, and compositions built in Photoshop. Every image here is my own.",
-    "polaroids": "Instant film, on location. Each print is dated by the camera.",
+    "polaroids": "Instant film, on location, each print captioned with its place and month.",
     "compositions": "Digital compositions: surreal, conceptual, built frame by frame.",
     "polaroid_rows": [
       [

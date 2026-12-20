@@ -1,6 +1,6 @@
 // Real-browser QA for salahed.com. Serves a built dist/ over HTTP and drives Chromium:
-//   - every page at phone, tablet, laptop and desktop widths, light and dark
-//   - no horizontal overflow, no console errors or CSP violations, no third-party requests
+//   - every page at narrow (320 px), phone, tablet, laptop and desktop widths, light and dark
+//   - no horizontal overflow (measured against the requested viewport width, not innerWidth), no console errors or CSP violations, no third-party requests
 //   - text contrast (WCAG AA) measured on rendered colours
 //   - keyboard: skip link first, every focusable element reachable and visibly focused
 //   - margin notes open and close with a tap and with the keyboard on phones (no JavaScript)
@@ -35,7 +35,7 @@ function serve() {
 }
 
 const PAGES = [['/', 200], ['/work/ruqora/', 200], ['/work/frachtio/', 200], ['/work/catalogferry/', 200], ['/work/french-ai-quality-lab/', 200], ['/work/eddyvora/', 200], ['/now/', 200], ['/log/', 200], ['/frames/', 200], ['/credits/', 200], ['/no-such-page/', 404]];
-const VIEWPORTS = { phone: [360, 740], tablet: [768, 1024], laptop: [1280, 800], desktop: [1920, 1080] };
+const VIEWPORTS = { narrow: [320, 640], phone: [360, 740], tablet: [768, 1024], laptop: [1280, 800], desktop: [1920, 1080] };
 const failures = [];
 const summary = { checks: 0, pages: {}, perf: null };
 const fail = (where, msg) => failures.push(`${where}: ${msg}`);
@@ -64,6 +64,15 @@ const CONTRAST = () => {
   return bad;
 };
 
+// page wider than the requested viewport width; elements inside their own scrollers (.jrow photo strips,
+// diagrams, tables) scroll on purpose and are not culprits
+const OVERFLOW = width => ({
+  by: document.documentElement.scrollWidth - width,
+  culprits: [...document.querySelectorAll('body *')]
+    .filter(e => e.getClientRects().length && e.getBoundingClientRect().right > width + 0.5 && !e.parentElement.closest('.jrow, .diagram, .tablewrap'))
+    .slice(0, 3).map(e => `${e.tagName.toLowerCase()}.${e.className} "${e.textContent.trim().slice(0, 20)}"`),
+});
+
 const srv = await serve();
 const base = `http://127.0.0.1:${srv.address().port}`;
 const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
@@ -72,7 +81,7 @@ try {
   for (const scheme of ['light', 'dark']) {
     for (const [vpName, [w, h]] of Object.entries(VIEWPORTS)) {
       const ctx = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: scheme,
-        hasTouch: vpName === 'phone', isMobile: vpName === 'phone', deviceScaleFactor: vpName === 'phone' ? 2 : 1 });
+        hasTouch: w < 500, isMobile: w < 500, deviceScaleFactor: w < 500 ? 2 : 1 });
       for (const [p, want] of PAGES) {
         const where = `${p} ${vpName} ${scheme}`;
         const page = await ctx.newPage();
@@ -88,8 +97,10 @@ try {
         check(resp.status() === want, where, `status ${resp.status()} != ${want}`);
         check(!errors.length, where, `console/network errors: ${errors.join(' | ')}`);
         check(!foreign.length, where, `third-party requests: ${foreign.join(', ')}`);
-        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-        check(overflow <= 0, where, `horizontal overflow of ${overflow}px`);
+        // On a mobile viewport Chromium widens the layout viewport to fit wide content, so innerWidth
+        // grows with the overflow and hides it. Compare with the width we asked for, and name the culprit.
+        const overflow = await page.evaluate(OVERFLOW, w);
+        check(overflow.by <= 0, where, `horizontal overflow of ${overflow.by}px (${overflow.culprits.join(', ')})`);
         const fonts = await page.evaluate(() => [...document.fonts].filter(f => f.status === 'error').map(f => f.family));
         check(!fonts.length, where, `fonts failed: ${fonts}`);
         const lowContrast = await page.evaluate(CONTRAST);
@@ -136,7 +147,7 @@ try {
           check(!invisible.length, where, `focused but not visible/on screen: ${invisible.slice(0, 3).join(', ')}`);
 
           // phone: notes are collapsed, open on tap and on Space, close again
-          if (vpName === 'phone' && await page.locator('.sn-ref').count()) {
+          if (w < 500 && await page.locator('.sn-ref').count()) {
             const ref = page.locator('.sn-ref').first();
             const body = page.locator('.sn-body').first();
             const shown = () => body.evaluate(b => getComputedStyle(b).display !== 'none' && b.getBoundingClientRect().height > 0);
@@ -145,8 +156,8 @@ try {
             await ref.tap(); check(!(await shown()), where, 'note did not close on second tap');
             await page.locator('.sn-toggle').first().focus(); await page.keyboard.press('Space');
             check(await shown(), where, 'note did not open with keyboard');
-            const nOverflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-            check(nOverflow <= 0, where, `open note overflows by ${nOverflow}px`);
+            const nOverflow = await page.evaluate(OVERFLOW, w);
+            check(nOverflow.by <= 0, where, `open note overflows by ${nOverflow.by}px (${nOverflow.culprits.join(', ')})`);
           }
         }
         summary.pages[where] = 'checked';

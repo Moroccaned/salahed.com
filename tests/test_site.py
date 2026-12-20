@@ -568,3 +568,72 @@ def test_photos_are_published_only_when_listed_and_present(tmp_path, monkeypatch
     out = tmp_path / "d"
     b.build(out)
     assert not (out / "photos").exists() and 'id="frames"' not in (out / "index.html").read_text(encoding="utf-8")
+
+
+def _rule(css, selector):
+    """Declarations of the first top-level (not media-wrapped) rule for exactly this selector."""
+    top = re.sub(r"@media[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}", "", re.sub(r"/\*.*?\*/", "", css, flags=re.S))
+    m = re.search(r"(?:^|\})\s*" + re.escape(selector) + r"\s*\{([^}]*)\}", top)
+    assert m, selector
+    return dict((k.strip(), v.strip()) for k, v in (d.split(":", 1) for d in m.group(1).split(";") if ":" in d))
+
+
+def test_contact_profile_rows_fit_a_320px_screen():
+    """Review #96: at 320 px the IMDb row pushed its arrow to ~347 px. The browser check measures this
+    for real (narrow viewport); this guard keeps the mobile-first grid from regressing without a browser:
+    fixed label column + gaps + arrow must leave room in 320 px minus the page gutters, and the middle
+    column must be able to shrink and wrap."""
+    css = (ROOT / "assets" / "css" / "site.css").read_text(encoding="utf-8")
+    wrap = _rule(css, ".wrap")["padding-inline"]
+    gutter = float(re.search(r"clamp\(([\d.]+)rem", wrap).group(1)) * 16
+    a = _rule(css, ".elsewhere a")
+    cols = a["grid-template-columns"]
+    label = re.match(r"([\d.]+)rem\s", cols)
+    assert label, cols
+    assert "minmax(0, 1fr)" in cols and cols.endswith("auto"), cols
+    gap = float(re.match(r"([\d.]+)rem", a["gap"].split()[-1]).group(1)) * 16
+    arrow = 16  # one "↗" glyph at body size
+    room = 320 - 2 * gutter - float(label.group(1)) * 16 - 2 * gap - arrow
+    assert room >= 80, f"only {room:.0f}px left for the middle column at 320px"
+    assert _rule(css, ".elsewhere a > span:nth-child(2)").get("overflow-wrap") == "anywhere"
+    check = (ROOT / "tests" / "browser_check.mjs").read_text(encoding="utf-8")
+    assert "narrow: [320," in check and "OVERFLOW, w" in check
+
+
+def test_software_card_story_links_name_their_product(dist):
+    out, _ = dist
+    doc = (out / "index.html").read_text(encoding="utf-8")
+    cfg = json.loads((ROOT / "content" / "site.json").read_text(encoding="utf-8"))
+    links = re.findall(r'<a class="link-arrow" href="/work/([^/"]+)/"([^>]*)>The story', doc)
+    assert len(links) == len(cfg["index"])
+    names = {i["slug"]: i["name"] for i in cfg["index"]}
+    for slug, attrs in links:
+        label = re.search(r'aria-label="([^"]*)"', attrs)
+        assert label, slug
+        # the visible words stay in the name (WCAG 2.5.3), and the product makes it unique
+        assert label.group(1).startswith("The story") and names[slug] in label.group(1), (slug, label.group(1))
+    assert len({a for _, a in links}) == len(links)
+
+
+def test_review_96_copy_fixes(dist):
+    out, _ = dist
+    now = (out / "now" / "index.html").read_text(encoding="utf-8")
+    head = now.split('<header class="band art-head">', 1)[1].split("</header>", 1)[0]
+    lede = re.search(r'<p class="lede">(.*?)</p>', head, re.S).group(1)
+    assert "Saadouni" not in lede and "making" not in lede.casefold(), lede
+    assert head.count("2026-12-20") + head.count("20 December 2026") == 2, head  # the one datetime + its text
+    assert "updated 20 December" not in head
+
+    home = (out / "index.html").read_text(encoding="utf-8")
+    assert "before anything important" not in home
+    assert "larger changes need my approval" in home
+    edd = (out / "work" / "eddyvora" / "index.html").read_text(encoding="utf-8")
+    assert "larger changes need my approval" in edd  # the home card quotes the case study
+
+    for slug in ("frachtio", "eddyvora"):
+        doc = (out / "work" / slug / "index.html").read_text(encoding="utf-8")
+        terms = re.findall(r"<dt>([^<]*)</dt>", doc.split('<dl class="facts">', 1)[1].split("</dl>", 1)[0])
+        assert terms[-1] == "Stack" and terms[0] == "My part", (slug, terms)
+
+    frames = (out / "frames" / "index.html").read_text(encoding="utf-8")
+    assert "dated by the camera" not in frames

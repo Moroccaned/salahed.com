@@ -412,7 +412,7 @@ def page_home(cfg, css, ex: Exhibits, latest: list[dict], photos: list[dict]):
 {media}
 <h3 class="card-name"><a href="/work/{item['slug']}/">{esc(item['name'])}</a></h3>
 <p class="card-sum">{notes(item['summary'])}</p>
-<p class="card-links"><a class="link-arrow" href="/work/{item['slug']}/">The story <span aria-hidden="true">→</span></a>{live}</p>
+<p class="card-links"><a class="link-arrow" href="/work/{item['slug']}/" aria-label="The story of {esc(item['name'])}">The story <span aria-hidden="true">→</span></a>{live}</p>
 </li>""")
     work = f"""<section class="band software" aria-labelledby="work-h" id="work">
 <div class="wrap">
