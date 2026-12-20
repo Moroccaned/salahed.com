@@ -41,6 +41,7 @@ ALLOW = (
     "content/exhibits.json",
     ".github/workflows/monitor.yml",
     "EMAIL.md",
+    "MAINTAINING.md",
     # the same public files build.py publishes (PUBLISH_FONTS, PUBLISH_STATIC, site.css), named
     # one by one, so a draft image or note dropped into static/ or assets/ is never exported
     "assets/css/site.css",
