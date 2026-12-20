@@ -51,10 +51,9 @@ the `contact.links` URLs (GitHub, LinkedIn). Empty values are simply not shown. 
 
 ## Guarantees and tests
 
-`python -m pytest tests` runs the build tests (`tests/test_site.py`; while the site lives in
-the Ruqora repo, `../tests/test_salahed_site.py` runs them as part of that suite).
+`python -m pytest tests` runs the build tests (`tests/test_site.py`).
 `npm install && npx playwright install chromium-headless-shell && node tests/browser_check.mjs dist`
-runs the real-browser check: four widths in light and dark, overflow, contrast, keyboard
+runs the real-browser check (on Windows, `PW_CHANNEL=msedge` uses the installed Edge instead): four widths in light and dark, overflow, contrast, keyboard
 focus order and visibility, phone notes, no third-party requests, and a throttled mobile
 load with LCP/CLS budgets. The publish workflow runs both before every deploy.
 
