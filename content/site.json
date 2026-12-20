@@ -1,6 +1,5 @@
 {
   "_comment": "Everything public on salahed.com that is not a long-form page lives here. Edit, run `python build.py`, and push. [[n: ...]] in any text field becomes a numbered margin note. Write only what you can source: every fact here comes from a public page Salah Eddine controls (GitHub profile and case studies, the product sites).",
-
   "site": {
     "domain": "salahed.com",
     "url": "https://salahed.com",
@@ -11,35 +10,49 @@
     "locale": "en",
     "updated": "2026-12-20"
   },
-
   "person": {
     "name": "Salah Eddine Saadouni",
     "job_title": "Independent software developer",
     "locality": "Warsaw",
     "country": "PL",
-    "languages": ["Arabic", "French", "English"],
+    "languages": [
+      "Arabic",
+      "French",
+      "English"
+    ],
     "same_as": []
   },
-
   "contact": {
     "_email": "Leave email empty, or set email_confirmed to true only after a test message to it has arrived. An unconfirmed address is never published.",
     "email": "",
     "email_confirmed": false,
     "primary": "LinkedIn",
     "links": [
-      { "label": "LinkedIn", "url": "https://www.linkedin.com/in/salah-eddine-saadouni-598376181/", "note": "Message me" },
-      { "label": "GitHub", "url": "https://github.com/Moroccaned", "note": "Code and case studies" }
+      {
+        "label": "LinkedIn",
+        "url": "https://www.linkedin.com/in/salah-eddine-saadouni-598376181/",
+        "note": "Message me"
+      },
+      {
+        "label": "GitHub",
+        "url": "https://github.com/Moroccaned",
+        "note": "Code and case studies"
+      }
     ]
   },
-
   "hero": {
     "who": "Salah Eddine Saadouni",
     "role": "Independent software · Warsaw",
     "headline": "Software that <em>has to be</em> right.",
-    "lede": "I build and run my own products: a market-data platform, transport management software, a price-list tool on the Microsoft Store, and the AI system that helps me build them. From 2019 to 2024 I worked in customer support and IT service management, where the job is finding out whether things really do what they claim. I still work that way.",
-    "reading_note": "Four of these products are live or open source; one is private. Numbered notes say where each claim comes from: a public link you can check, or a private record I can show you on request."
+    "lede": "I build and run my own software from Warsaw: a market-data platform, transport software for Polish hauliers, a price-list tool on the Microsoft Store, an open-source lab that tests AI in French, and the AI system that helps me build them. From 2019 to 2024 I worked in customer support and IT service management, where the job is finding out whether things really do what they claim. I still work that way.",
+    "reading_note": "Every screen above is real and already public: live data, or a demo with sample data, as each caption says. Numbered notes in the text say where a claim comes from: a public link, or a private record I can show you on request.",
+    "facts": [
+      "4 products live or open source",
+      "Arabic · French · English",
+      "Warsaw, Poland",
+      "Independent since 2026"
+    ]
   },
-
   "index": [
     {
       "no": "01",
@@ -47,7 +60,12 @@
       "slug": "ruqora",
       "domain": "Market data",
       "summary": "A live research platform for new Solana tokens: what is launching, which risk signals each one shows, and the evidence behind every flag.",
-      "state": "Live · ruqora.trade"
+      "state": "Live · ruqora.trade",
+      "exhibit": "ruqora-desk",
+      "live": [
+        "ruqora.trade",
+        "https://ruqora.trade"
+      ]
     },
     {
       "no": "02",
@@ -55,7 +73,12 @@
       "slug": "frachtio",
       "domain": "Logistics",
       "summary": "Transport management for Polish hauliers and forwarders: orders read from emails and PDFs, planning with ADR and document checks, invoicing and collections.",
-      "state": "Live · public demo"
+      "state": "Live · public demo",
+      "exhibit": "frachtio-planning",
+      "live": [
+        "Demo",
+        "https://demo.frachtio.com"
+      ]
     },
     {
       "no": "03",
@@ -63,7 +86,12 @@
       "slug": "catalogferry",
       "domain": "E-commerce data",
       "summary": "Turns the price list a wholesaler sends into a file a shop accepts: Allegro, Shopify, WooCommerce, Shoper, Base, PrestaShop. Purchase prices never leave the computer.",
-      "state": "Microsoft Store · web"
+      "state": "Microsoft Store · web",
+      "exhibit": "catalogferry-repair",
+      "live": [
+        "catalogferry.pl",
+        "https://catalogferry.pl"
+      ]
     },
     {
       "no": "04",
@@ -71,7 +99,12 @@
       "slug": "french-ai-quality-lab",
       "domain": "AI evaluation",
       "summary": "Tests how well AI assistants handle French: 112 original cases, explainable checks, human review, defect tracking and a real four-model benchmark.",
-      "state": "Open source"
+      "state": "Open source",
+      "exhibit": "lab-compare",
+      "live": [
+        "GitHub",
+        "https://github.com/Moroccaned/french-ai-quality-lab"
+      ]
     },
     {
       "no": "05",
@@ -79,10 +112,16 @@
       "slug": "eddyvora",
       "domain": "AI engineering",
       "summary": "My AI assistant and engineering system. Agents work in sandboxes; a supervisor runs the tests itself, an independent review decides, and anything outside the rules I set waits for my approval.",
-      "state": "Private · in daily use"
+      "state": "Private · in daily use",
+      "private_note": "Eddyvora runs on my own server and has no public interface. What it does with every change:",
+      "private_steps": [
+        "An agent works in an isolated sandbox",
+        "The supervisor scans the change and runs the tests itself",
+        "An independent reviewer has to approve it",
+        "Anything outside the rules I set waits for my approval"
+      ]
     }
   ],
-
   "principles": [
     {
       "title": "Reproduce it before you fix it.",
@@ -101,33 +140,78 @@
       "body": "Ruqora, Frachtio and Eddyvora each release as versioned packages with a way back to the previous version. Ruqora's server changes are also watched for a fixed period after install."
     }
   ],
-
   "background": {
     "intro": "From 2019 to 2024 I worked in customer support and IT service management in Warsaw, in French and English. Since 2026 I build and run my own software.",
     "roles": [
-      { "years": "2026 –", "role": "Python developer, own products and freelance", "org": "Self-employed, Warsaw" },
-      { "years": "2023 – 2024", "role": "IT support agent, bilingual client operations (French / English)", "org": "Diebold Nixdorf", "detail": "Technical support for banking and retail clients. Cases in ServiceNow and Oracle E-Business Suite, within SLA." },
-      { "years": "2021 – 2022", "role": "IT service management specialist", "org": "Majorel", "detail": "Incident coordination in Jira and ITSM tools. Multilingual escalations by phone, email and chat." },
-      { "years": "2019 – 2021", "role": "Customer support and pre-sales specialist", "org": "Webhelp", "detail": "Customer requests within quality and productivity targets. Inbound pre-sales enquiries." }
+      {
+        "years": "2026 –",
+        "role": "Python developer, own products and freelance",
+        "org": "Self-employed, Warsaw"
+      },
+      {
+        "years": "2023 – 2024",
+        "role": "IT support agent, bilingual client operations (French / English)",
+        "org": "Diebold Nixdorf",
+        "detail": "Technical support for banking and retail clients. Cases in ServiceNow and Oracle E-Business Suite, within SLA."
+      },
+      {
+        "years": "2021 – 2022",
+        "role": "IT service management specialist",
+        "org": "Majorel",
+        "detail": "Incident coordination in Jira and ITSM tools. Multilingual escalations by phone, email and chat."
+      },
+      {
+        "years": "2019 – 2021",
+        "role": "Customer support and pre-sales specialist",
+        "org": "Webhelp",
+        "detail": "Customer requests within quality and productivity targets. Inbound pre-sales enquiries."
+      }
     ],
     "languages": [
-      { "name": "Arabic", "level": "native" },
-      { "name": "French", "level": "C1" },
-      { "name": "English", "level": "C1" }
+      {
+        "name": "Arabic",
+        "level": "native"
+      },
+      {
+        "name": "French",
+        "level": "C1"
+      },
+      {
+        "name": "English",
+        "level": "C1"
+      }
     ],
     "skills": "Python, FastAPI, SQLite, JavaScript and TypeScript, React, Linux, Docker, Cloudflare · pytest, Playwright, test design, regression · ServiceNow, Jira, incident and SLA work · evaluating LLM output."
   },
-
   "engage": {
     "intro": "I'm open to the following. LinkedIn is the fastest way to reach me.",
     "intents": [
-      { "id": "role", "label": "Roles", "subject": "Role", "body": "QA, support engineering, automation or AI-quality roles where French and English both matter. Warsaw or remote." },
-      { "id": "freelance", "label": "Freelance", "subject": "Freelance", "body": "Python tools, test automation and data pipelines that have to be trustworthy." },
-      { "id": "products", "label": "Products", "subject": "Products", "body": "Using Frachtio or CatalogFerry in your company, or connecting them to what you already run." },
-      { "id": "partnership", "label": "Partnerships", "subject": "Partnership", "body": "Building something together, or an early conversation about where one of these products could go." }
+      {
+        "id": "role",
+        "label": "Roles",
+        "subject": "Role",
+        "body": "QA, support engineering, automation or AI-quality roles where French and English both matter. Warsaw or remote."
+      },
+      {
+        "id": "freelance",
+        "label": "Freelance",
+        "subject": "Freelance",
+        "body": "Python tools, test automation and data pipelines that have to be trustworthy."
+      },
+      {
+        "id": "products",
+        "label": "Products",
+        "subject": "Products",
+        "body": "Using Frachtio or CatalogFerry in your company, or connecting them to what you already run."
+      },
+      {
+        "id": "partnership",
+        "label": "Partnerships",
+        "subject": "Partnership",
+        "body": "Building something together, or an early conversation about where one of these products could go."
+      }
     ]
   },
-
   "colophon": {
     "made_with": "Built with Eddyvora, my supervised AI engineering system, and Claude, from public records of my work. Static HTML and CSS, no JavaScript.",
     "type": "Set in Newsreader and JetBrains Mono (SIL Open Font License)."

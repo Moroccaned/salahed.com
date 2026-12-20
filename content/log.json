@@ -2,6 +2,12 @@
  "entries": [
   {
    "date": "2026-12-20",
+   "slug": "real-screens",
+   "title": "Real screens instead of descriptions",
+   "body": "The home page and case studies now show the products themselves: Ruqora's research desk with live data, Frachtio's demo company, CatalogFerry's repair step and the French AI Quality Lab's model comparison. Each screen was already public, and its caption says what is on it and where it comes from."
+  },
+  {
+   "date": "2026-12-20",
    "title": "Site published on salahed.com",
    "body": "The site went live on GitHub Pages at salahed.com, with five case studies and a <a href=\"/now/\">now page</a>. It is plain HTML and CSS with no JavaScript, cookies or analytics.",
    "slug": "site-published"

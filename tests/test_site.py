@@ -367,7 +367,7 @@ def test_export_leaves_unindexed_case_study_drafts_behind(tmp_path):
 def test_export_leaves_unpublished_static_and_asset_files_behind(tmp_path):
     mod = _export_module()
     site = _fake_site(tmp_path)
-    for rel in ("static/draft.png", "static/draft.svg", "static/notes.png", "assets/img/draft.png",
+    for rel in ("static/draft.png", "static/draft.svg", "static/notes.png", "static/work/draft-1440.webp", "assets/img/draft.png",
                 "assets/img/sketch.svg", "assets/css/old.css", "assets/fonts/notes.md"):
         (site / rel).parent.mkdir(parents=True, exist_ok=True)
         (site / rel).write_text("PRIVATE")
@@ -376,7 +376,9 @@ def test_export_leaves_unpublished_static_and_asset_files_behind(tmp_path):
     leaked = [p for p in (tmp_path / "out").rglob("*") if p.is_file() and p.read_bytes() == b"PRIVATE"]
     assert not leaked, leaked
     # the export ships exactly the static files the build publishes
-    assert {f for f in files if f.startswith("static/")} == {f"static/{n}" for n in _load_build().PUBLISH_STATIC}
+    b = _load_build()
+    exhibits = {f"static/work/{n}-{w}.webp" for n in b.load_exhibits().data for w in b.EXHIBIT_WIDTHS}
+    assert {f for f in files if f.startswith("static/")} == {f"static/{n}" for n in b.PUBLISH_STATIC} | exhibits
 
 
 def _build_from(site):
@@ -483,3 +485,31 @@ def test_feed_ids_are_permanent(dist):
     assert {f"tag:salahed.com,{e['date']}:{e['slug']}" for e in entries} == set(ids)
     page = (out / "log" / "index.html").read_text(encoding="utf-8")
     assert all(f'id="{e["slug"]}"' in page for e in entries)
+
+
+def test_every_exhibit_is_real_captioned_and_published_only_when_used(dist):
+    """Product screens carry alt text, a caption and a public https source; only screens a page uses are published."""
+    out, _ = dist
+    b = _load_build()
+    ex = b.load_exhibits()
+    used = set()
+    for page in _pages(out):
+        doc = page.read_text(encoding="utf-8")
+        for m in re.finditer(r'<img src="/img/work/([a-z0-9-]+)-1440\.webp"[^>]*>', doc):
+            used.add(m.group(1))
+            tag = m.group(0)
+            assert 'width="1440" height="900"' in tag and 'alt="' in tag and 'alt=""' not in tag, tag
+        assert "[[exhibit:" not in doc, page
+    assert used and used <= set(ex.data)
+    published = {f.name for f in (out / "img" / "work").iterdir()}
+    assert published == {f"{n}-{w}.webp" for n in used for w in b.EXHIBIT_WIDTHS}
+    for n, e in ex.data.items():
+        assert len(e["alt"]) > 60 and e["source"].startswith("https://"), n
+
+
+def test_home_page_shows_product_screens_but_loads_only_text_first(dist):
+    """The hero is text (fast LCP); every product screen on the home page is lazy-loaded."""
+    out, _ = dist
+    home = (out / "index.html").read_text(encoding="utf-8")
+    imgs = re.findall(r"<img [^>]*>", home)
+    assert len(imgs) >= 4 and all('loading="lazy"' in i for i in imgs)

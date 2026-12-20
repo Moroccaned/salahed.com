@@ -12,6 +12,7 @@
     ["Stack", "Python, FastAPI, React, pytest, Playwright"],
     ["Tests", "416 passed, 3 skipped on the published code (11 December 2026)"]
   ],
+  "cover": "lab-compare",
   "links": [
     ["Source on GitHub", "https://github.com/Moroccaned/french-ai-quality-lab"]
   ]
@@ -25,6 +26,7 @@
 <section>
 <h2>What it is</h2>
 <p>112 original cases in six categories: translation, grammar and spelling, summarisation, conversation, voice intent, and nuance and register. Each case has a reference answer, accepted alternatives and the checks that apply. A Python engine runs explainable rule-based checks, and a web app handles runs, human review with a word diff, defect tracking from <em>Open</em> to <em>Closed</em>, and regression between runs.[[n: <a href="https://github.com/Moroccaned/french-ai-quality-lab">French AI Quality Lab</a> README, “What it does” and “Dataset”.]]</p>
+[[exhibit: lab-review]]
 <p>Two rules keep it honest. A human verdict never overwrites the automated result; both are kept. And detected failures are never filed as defects automatically: a person decides.</p>
 </section>
 

@@ -75,6 +75,52 @@ class Notes:
         return NOTE_RE.sub(repl, text)
 
 
+EXHIBIT_RE = re.compile(r"\[\[exhibit:\s*([a-z0-9-]+)\s*\]\]")
+EXHIBIT_WIDTHS = (720, 1080, 1440)   # every exhibit is a 16:10 screen, 1440x900, with 1080 and 720 px copies
+EXHIBIT_SIZES = "(min-width: 70rem) 58rem, calc(100vw - 2.5rem)"   # matches the frame width inside .wrap
+
+
+class Exhibits:
+    """Real product screens from content/exhibits.json. Only the ones a page uses are published."""
+
+    def __init__(self, data: dict) -> None:
+        self.data, self.used = data, set()
+        for name, e in data.items():
+            if not SLUG_RE.fullmatch(name):
+                raise SystemExit(f"content/exhibits.json: bad exhibit name {name!r}")
+            if not all(e.get(k) for k in ("alt", "caption", "source")) or not e["source"].startswith("https://"):
+                raise SystemExit(f"content/exhibits.json: {name} needs alt, caption and an https source")
+            for w in EXHIBIT_WIDTHS:
+                regular(STATIC / "work" / f"{name}-{w}.webp")
+
+    def html(self, name: str, *, plate: str = "", eager: bool = False) -> str:
+        if name not in self.data:
+            raise SystemExit(f"unknown exhibit {name!r}: add it to content/exhibits.json")
+        self.used.add(name)
+        e = self.data[name]
+        srcset = ", ".join(f"/img/work/{name}-{w}.webp {w}w" for w in EXHIBIT_WIDTHS)
+        load = 'fetchpriority="high"' if eager else 'loading="lazy"'
+        tag = f'<span class="ex-plate">{esc(plate)}</span>' if plate else ""
+        return (f'<figure class="exhibit"><div class="ex-frame"><img src="/img/work/{name}-1440.webp" srcset="{srcset}" '
+                f'sizes="{EXHIBIT_SIZES}" width="1440" height="900" alt="{esc(e["alt"])}" {load} decoding="async"></div>'
+                f'<figcaption class="ex-cap">{tag}<span>{esc(e["caption"])}</span> '
+                f'<a href="{esc(e["source"])}">Source</a></figcaption></figure>')
+
+    def inline(self, text: str) -> str:
+        return EXHIBIT_RE.sub(lambda m: self.html(m.group(1)), text)
+
+    def publish(self, out: Path) -> None:
+        (out / "img" / "work").mkdir(parents=True, exist_ok=True)
+        for name in sorted(self.used):
+            for w in EXHIBIT_WIDTHS:
+                f = regular(STATIC / "work" / f"{name}-{w}.webp")
+                shutil.copyfile(f, out / "img" / "work" / f.name, follow_symlinks=False)
+
+
+def load_exhibits() -> Exhibits:
+    return Exhibits(json.loads(regular(CONTENT / "exhibits.json").read_text(encoding="utf-8-sig"))["exhibits"])
+
+
 def regular(path: Path) -> Path:
     """`path` itself, if it is a plain file and not a symbolic link (or inside a linked folder)."""
     for p in (path, *path.parents):
@@ -178,7 +224,7 @@ MARK = (
     "</svg>"
 )
 
-NAV = [("Work", "/#work"), ("About", "/#background"), ("Now", "/now/"), ("Contact", "/#contact")]
+NAV = [("Work", "/#work"), ("Log", "/log/"), ("Now", "/now/"), ("Contact", "/#contact")]
 CSP = ("default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; "
        "connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'")
 
@@ -283,44 +329,69 @@ def label(text: str, hid: str) -> str:
 
 # --------------------------------------------------------------------------- pages
 
-def page_home(cfg, css):
+def page_home(cfg, css, ex: Exhibits, latest: list[dict]):
     notes = Notes()
     h = cfg["hero"]
     site = cfg["site"]
     email = cfg["contact"]["email"]
 
+    facts = "".join(f"<li>{esc(f)}</li>" for f in h.get("facts", []))
     hero = f"""<section class="band hero" aria-labelledby="hero-h">
 <div class="wrap grid">
-<div class="main">
+<div class="main wide">
 <p class="who"><strong>{esc(h['who'])}</strong><span>{esc(h['role'])}</span></p>
 <h1 id="hero-h">{h['headline']}</h1>
 <p class="lede">{notes(h['lede'])}</p>
-<p class="actions"><a class="btn" href="#contact">Get in touch</a><a class="link-arrow" href="#work">See the work <span aria-hidden="true">↓</span></a></p>
-<p class="reading-note">{notes(h['reading_note'])}</p>
+<p class="actions"><a class="btn" href="#work">See the work <span aria-hidden="true">↓</span></a><a class="link-arrow" href="#contact">Get in touch</a></p>
+{f'<ul class="hero-facts" role="list">{facts}</ul>' if facts else ''}
 </div>
 </div>
 </section>"""
 
-    rows = []
+    plates = []
     for item in cfg["index"]:
         name = esc(item["name"])
-        rows.append(f"""<li class="row has-link">
-<span class="row-no">{esc(item['no'])}</span>
-<h3 class="row-name"><a href="/work/{item['slug']}/" class="row-link">{name}<span class="arrow" aria-hidden="true">→</span></a></h3>
-<span class="row-domain">{esc(item['domain'])}</span>
-<p class="row-sum">{notes(item['summary'])}</p>
-<span class="row-state">{esc(item['state'])}</span>
+        if item.get("exhibit"):
+            media = ex.html(item["exhibit"], plate=f"Plate {item['no']}")
+        else:
+            media = (f'<div class="ex-private"><p class="ex-private-k">No public screens</p>'
+                     f'<p>{notes(item.get("private_note", "Private software."))}</p>'
+                     + ('<ol class="ex-steps" role="list">' + "".join(f"<li>{esc(x)}</li>" for x in item["private_steps"]) + "</ol>"
+                        if item.get("private_steps") else "") + '</div>')
+        live = ""
+        if item.get("live"):
+            live = f'<a class="plate-live" href="{esc(item["live"][1])}">{esc(item["live"][0])} <span aria-hidden="true">↗</span></a>'
+        plates.append(f"""<li class="plate">
+<div class="plate-text">
+<p class="plate-k"><span class="plate-no">{esc(item['no'])}</span>{esc(item['domain'])}</p>
+<h3 class="plate-name"><a href="/work/{item['slug']}/">{name}</a></h3>
+<p class="plate-sum">{notes(item['summary'])}</p>
+<p class="plate-state">{esc(item['state'])}</p>
+<p class="plate-links"><a class="link-arrow" href="/work/{item['slug']}/">Case study <span aria-hidden="true">→</span></a>{live}</p>
+</div>
+<div class="plate-media">{media}</div>
 </li>""")
-    also = ""
-    work = f"""<section class="band" aria-labelledby="work-h" id="work">
-<div class="wrap grid">
+    work = f"""<section class="band work" aria-labelledby="work-h" id="work">
+<div class="wrap">
 {label('Work', 'work-h')}
-<div class="main wide">
-<div class="ledger-head" aria-hidden="true"><span>No.</span><span>Project</span><span>What it is</span><span>State</span></div>
-<ol class="ledger" role="list">
-{''.join(rows)}
+<ol class="plates" role="list">
+{''.join(plates)}
 </ol>
-{also}
+<p class="reading-note">{notes(h['reading_note'])}</p>
+</div>
+</section>"""
+
+    log = ""
+    if latest:
+        items = "".join(
+            f'<li><time datetime="{esc(e["date"])}">{esc(e["date"])}</time><a href="/log/#{e["slug"]}">{esc(e["title"])}</a></li>'
+            for e in latest)
+        log = f"""<section class="band" aria-labelledby="log-h" id="latest">
+<div class="wrap grid">
+{label('Latest', 'log-h')}
+<div class="main wide">
+<ol class="latest" role="list">{items}</ol>
+<p class="latest-more"><a class="link-arrow" href="/log/">The full log <span aria-hidden="true">→</span></a> <a class="link-arrow" href="/feed.xml">Feed</a></p>
 </div>
 </div>
 </section>"""
@@ -415,11 +486,11 @@ def page_home(cfg, css):
     return shell(
         cfg,
         head_html=head(cfg, title=site["title"], description=site["description"], path="/", css=css, jsonld=jsonld),
-        body=hero + work + method + background + contact, body_class="home",
+        body=hero + work + log + method + background + contact, body_class="home",
     )
 
 
-def page_article(cfg, css, *, meta, content, path, modified, next_link=None, current="", section=""):
+def page_article(cfg, css, *, meta, content, path, modified, next_link=None, current="", section="", ex: Exhibits | None = None):
     notes = Notes()
     site = cfg["site"]
     facts = ""
@@ -436,7 +507,10 @@ def page_article(cfg, css, *, meta, content, path, modified, next_link=None, cur
     if meta.get("updated"):
         d = meta["updated"]
         updated = f'<p class="updated">Last updated <time datetime="{esc(d)}">{esc(d)}</time></p>'
+    if ex:
+        content = ex.inline(content)
     sections = notes(content).replace("<section>", '<section class="art-sec">')
+    cover = f'<div class="wrap cover">{ex.html(meta["cover"], eager=True)}</div>' if ex and meta.get("cover") else ""
     nxt = ""
     if next_link:
         nxt = (f'<nav class="next wrap" aria-label="Next case study"><a href="{next_link[0]}">'
@@ -462,6 +536,7 @@ def page_article(cfg, css, *, meta, content, path, modified, next_link=None, cur
 </div>
 </div>
 </header>
+{cover}
 <div class="wrap art-body">
 {sections}
 </div>
@@ -585,8 +660,10 @@ def build(out: Path, *, release: bool = False, cfg: dict | None = None) -> dict:
     for f in static:
         shutil.copyfile(f, out / f.name, follow_symlinks=False)
 
+    ex = load_exhibits()
+    entries = log_entries()
     pages: dict[str, tuple[str, str]] = {}   # path -> (html, lastmod)
-    pages["/"] = (page_home(cfg, css), content_date(site.get("updated"), "content/site.json site"))
+    pages["/"] = (page_home(cfg, css, ex, entries[:3]), content_date(site.get("updated"), "content/site.json site"))
 
     work = cfg["index"]
     for n, item in enumerate(work):
@@ -597,12 +674,11 @@ def build(out: Path, *, release: bool = False, cfg: dict | None = None) -> dict:
         mod = content_date(meta.get("updated"), f"content/work/{item['slug']}.html")
         pages[p] = (page_article(cfg, css, meta=meta, content=content, path=p, modified=mod,
                                  next_link=(f"/work/{nxt['slug']}/", nxt["name"]) if nxt else None,
-                                 section="/#work"), mod)
+                                 section="/#work", ex=ex), mod)
     meta, content = read_page(CONTENT / "now.html")
     mod = content_date(meta.get("updated"), "content/now.html")
     pages["/now/"] = (page_article(cfg, css, meta=meta, content=content, path="/now/",
                                    modified=mod, current="/now/"), mod)
-    entries = log_entries()
     lmeta = {"title": "Log", "kicker": "Log · what changed and why",
              "headline": "The build <em>log.</em>",
              "description": "Dated notes on what changes on salahed.com and the products behind it. Written by hand; every entry is something that happened. Also available as a feed.",
@@ -610,6 +686,7 @@ def build(out: Path, *, release: bool = False, cfg: dict | None = None) -> dict:
     pages["/log/"] = (page_article(cfg, css, meta=lmeta, content=log_content(entries), path="/log/",
                                    modified=entries[0]["date"], current="/log/"), entries[0]["date"])
     pages["/404.html"] = (page_404(cfg, css), "")
+    ex.publish(out)
 
     # page weight, measured on the final document: HTML + CSS + the fonts this page uses
     css_b = (out / css.lstrip("/")).stat().st_size

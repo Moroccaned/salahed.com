@@ -1,0 +1,40 @@
+{
+ "_comment": "Real screens only, each already public on a page the owner controls. Every image is 1440x900 with a 720 px copy in static/work/<name>-<width>.webp. Say what is on screen (live data, sample data) and where it was published.",
+ "exhibits": {
+  "ruqora-desk": {
+   "alt": "Ruqora's research desk: 400 tokens monitored, a five-minute launch-flow chart sorted into flagged, new and risk events, and a table of tokens worth investigating with liquidity, holders and Core state.",
+   "caption": "Ruqora research desk with live data. Captured 11 December 2026 with analytics declined; nothing on it is a recommendation.",
+   "source": "https://github.com/Moroccaned/ruqora-fintech-showcase"
+  },
+  "frachtio-dashboard": {
+   "alt": "Frachtio's dashboard for the demo company Trans-Kowalski: trucks on the road, loads to plan, overdue invoices, a list of items needing attention, today's loadings and a finance summary, in Polish.",
+   "caption": "Frachtio dashboard, demo company “Trans-Kowalski” with generated sample data.",
+   "source": "https://github.com/Moroccaned/frachtio-platform-showcase"
+  },
+  "frachtio-planning": {
+   "alt": "Frachtio's seven-day planning board: orders waiting for a truck on the left, trucks and drivers by day on the right, with ADR and refrigeration flags.",
+   "caption": "Frachtio planning board, demo company with sample data.",
+   "source": "https://github.com/Moroccaned/frachtio-platform-showcase"
+  },
+  "frachtio-collect": {
+   "alt": "Frachtio's collections screen: overdue amounts, statutory interest accrued, compensation due, and a list of invoices with the next step for each, such as a payment reminder.",
+   "caption": "Frachtio collections: statutory interest and reminder letters, sample data.",
+   "source": "https://github.com/Moroccaned/frachtio-platform-showcase"
+  },
+  "catalogferry-repair": {
+   "alt": "CatalogFerry's Repair step for a 24-row supplier price list: 5 errors, 7 warnings and 14 notes grouped into 10 problem groups, including a duplicate SKU, an EAN damaged by Excel marked 'Ask the supplier', a missing price and an image path on a computer.",
+   "caption": "CatalogFerry's repair step on the fictional sample file bundled with the app, as shown on catalogferry.pl (captured 20 December 2026).",
+   "source": "https://catalogferry.pl"
+  },
+  "lab-compare": {
+   "alt": "French AI Quality Lab model comparison: four cloud model runs over 112 shared cases with automated pass rates, blocked cases and median latency, a per-category table, and four answers to the same French case side by side.",
+   "caption": "French AI Quality Lab: four cloud models on the same 112 French cases, 25 November 2026 run.",
+   "source": "https://github.com/Moroccaned/french-ai-quality-lab"
+  },
+  "lab-review": {
+   "alt": "French AI Quality Lab review queue, case FR-CTX-001: the AI answered with the informal 'tu' where the reference uses 'vous'. Both automated checks passed; the case waits for a human verdict, five linguistic scores and a defect classification.",
+   "caption": "French AI Quality Lab review queue: both automated checks passed, but the answer switched to “tu”. A human verdict is recorded next to the automated result, never over it.",
+   "source": "https://github.com/Moroccaned/french-ai-quality-lab"
+  }
+ }
+}

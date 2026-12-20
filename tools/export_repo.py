@@ -38,6 +38,7 @@ ALLOW = (
     "content/site.json",
     "content/now.html",
     "content/log.json",
+    "content/exhibits.json",
     ".github/workflows/monitor.yml",
     "EMAIL.md",
     # the same public files build.py publishes (PUBLISH_FONTS, PUBLISH_STATIC, site.css), named
@@ -76,6 +77,22 @@ def indexed_case_studies(root: Path = ROOT) -> set[str]:
     return rels
 
 
+def registered_exhibits(root: Path = ROOT) -> set[str]:
+    """static/work/<name>-<w>.webp only for exhibits listed in content/exhibits.json (as build.py publishes them)."""
+    path = root / "content" / "exhibits.json"
+    if not path.exists():
+        return set()
+    if path.is_symlink() or not path.is_file():
+        raise SystemExit("refusing to export: content/exhibits.json is not a regular file")
+    names = json.loads(path.read_text(encoding="utf-8-sig")).get("exhibits", {})
+    rels = set()
+    for name in names:
+        if not SLUG_RE.fullmatch(name):
+            raise SystemExit(f"refusing to export: invalid exhibit name {name!r}")
+        rels |= {f"static/work/{name}-{w}.webp" for w in (720, 1080, 1440)}
+    return rels
+
+
 def _allowed(rel: str, extra: frozenset[str] | set[str] = frozenset()) -> bool:
     if rel in extra:
         return True
@@ -84,7 +101,7 @@ def _allowed(rel: str, extra: frozenset[str] | set[str] = frozenset()) -> bool:
 
 def select(root: Path = ROOT) -> list[str]:
     """Allowed files under root, relative and sorted. Refuses symlinks and special files."""
-    case_studies = indexed_case_studies(root)
+    case_studies = indexed_case_studies(root) | registered_exhibits(root)
     picked = []
     for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
         dirnames[:] = [n for n in dirnames if n not in SKIP_DIRS]
