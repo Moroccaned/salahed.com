@@ -521,16 +521,21 @@ def page_redirect(cfg, to: str) -> str:
 def log_entries() -> list[dict]:
     """content/log.json: dated, hand-written entries about the site and what ships on it."""
     entries = json.loads(regular(CONTENT / "log.json").read_text(encoding="utf-8-sig"))["entries"]
+    seen = set()
     for e in entries:
         content_date(e.get("date"), "content/log.json entry")
         if not (e.get("title") and e.get("body")):
             raise SystemExit("content/log.json: every entry needs a title and a body")
+        # the slug is the entry's permanent identity: the feed id and the page anchor never change
+        if not SLUG_RE.fullmatch(e.get("slug") or "") or e["slug"] in seen:
+            raise SystemExit(f"content/log.json: entry {e.get('title')!r} needs a unique slug (lowercase, digits, hyphens)")
+        seen.add(e["slug"])
     return sorted(entries, key=lambda e: e["date"], reverse=True)
 
 
 def log_content(entries: list[dict]) -> str:
     return "".join(
-        f'<section><h2>{esc(e["title"])}</h2><p class="updated"><time datetime="{e["date"]}">{e["date"]}</time></p>'
+        f'<section id="{e["slug"]}"><h2>{esc(e["title"])}</h2><p class="updated"><time datetime="{e["date"]}">{e["date"]}</time></p>'
         f'<p>{e["body"]}</p></section>' for e in entries)
 
 
@@ -538,9 +543,9 @@ def atom_feed(cfg, entries: list[dict]) -> str:
     base = cfg["site"]["url"].rstrip("/")
     upd = entries[0]["date"] if entries else cfg["site"]["updated"]
     items = "".join(
-        f'<entry><title>{esc(e["title"])}</title><id>{base}/log/#{esc(e["date"])}-{n}</id>'
-        f'<link href="{base}/log/"/><updated>{e["date"]}T00:00:00Z</updated>'
-        f'<summary>{esc(plain(e["body"]))}</summary></entry>' for n, e in enumerate(entries))
+        f'<entry><title>{esc(e["title"])}</title><id>tag:{cfg["site"]["domain"]},{e["date"]}:{e["slug"]}</id>'
+        f'<link href="{base}/log/#{e["slug"]}"/><updated>{e["date"]}T00:00:00Z</updated>'
+        f'<summary>{esc(plain(e["body"]))}</summary></entry>' for e in entries)
     return (f'<?xml version="1.0" encoding="UTF-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom">'
             f'<title>{esc(cfg["site"]["name"])}: log</title><id>{base}/feed.xml</id>'
             f'<link rel="self" href="{base}/feed.xml"/><link href="{base}/log/"/>'

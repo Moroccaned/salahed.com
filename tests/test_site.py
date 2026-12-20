@@ -470,3 +470,16 @@ def test_log_page_and_feed_are_built_from_log_json(dist):
     assert len(feed.findall("{http://www.w3.org/2005/Atom}entry")) == n
     assert (out / "log" / "index.html").read_text(encoding="utf-8").count("<section") >= n
     assert 'rel="alternate" type="application/atom+xml"' in (out / "index.html").read_text(encoding="utf-8")
+
+
+def test_feed_ids_are_permanent(dist):
+    """An entry's feed id comes from its slug and date, never its position, so adding entries re-announces nothing."""
+    import xml.etree.ElementTree as ET
+    out, _ = dist
+    ns = "{http://www.w3.org/2005/Atom}"
+    ids = [e.find(ns + "id").text for e in ET.fromstring((out / "feed.xml").read_text(encoding="utf-8")).findall(ns + "entry")]
+    assert len(ids) == len(set(ids)) and all(i.startswith("tag:salahed.com,") for i in ids)
+    entries = _load_build().log_entries()
+    assert {f"tag:salahed.com,{e['date']}:{e['slug']}" for e in entries} == set(ids)
+    page = (out / "log" / "index.html").read_text(encoding="utf-8")
+    assert all(f'id="{e["slug"]}"' in page for e in entries)
