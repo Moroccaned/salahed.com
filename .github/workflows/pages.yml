@@ -7,6 +7,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: "30 5 1 * *"   # monthly rebuild keeps security.txt's Expires date fresh
   workflow_dispatch:
 permissions:
   contents: read

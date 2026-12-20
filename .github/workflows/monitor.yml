@@ -1,0 +1,32 @@
+# Daily availability check of the live site. Read-only: plain GET requests and DNS lookups.
+# On failure it opens (or comments on) one issue, so a broken site is noticed without anyone watching.
+name: Monitor salahed.com
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  live-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check the live site
+        id: check
+        run: python tools/verify_live.py --out live-check.md
+      - name: Report a failure as an issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="salahed.com live check failed"
+          n=$(gh issue list --state open --search "$title in:title" --json number --jq '.[0].number')
+          body="$(cat live-check.md 2>/dev/null || echo 'The check could not run. See the workflow log.')
+
+          Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          if [ -n "$n" ]; then gh issue comment "$n" --body "$body"; else gh issue create --title "$title" --body "$body"; fi
