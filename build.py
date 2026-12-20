@@ -162,7 +162,7 @@ def safe_out(out: Path) -> Path:
             raise SystemExit(f"{out} is not empty and was not made by this build; refusing to delete it")
         shutil.rmtree(out)
     out.mkdir(parents=True)
-    (out / MARKER).write_text("", encoding="utf-8")
+    (out / MARKER).write_text("", encoding="utf-8", newline="\n")
     return out
 
 
@@ -556,7 +556,7 @@ def build(out: Path, *, release: bool = False, cfg: dict | None = None) -> dict:
         report[path] = len(final.encode("utf-8")) + css_b
         target = out / ("404.html" if path == "/404.html" else "index.html" if path == "/" else path.strip("/") + "/index.html")
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(final, encoding="utf-8")
+        target.write_text(final, encoding="utf-8", newline="\n")
 
     base = site["url"].rstrip("/")
     urls = "".join(
@@ -564,23 +564,23 @@ def build(out: Path, *, release: bool = False, cfg: dict | None = None) -> dict:
     )
     (out / "sitemap.xml").write_text(
         f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n',
-        encoding="utf-8")
-    (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {base}/sitemap.xml\n", encoding="utf-8")
-    (out / "CNAME").write_text(site["domain"] + "\n", encoding="utf-8")
-    (out / ".nojekyll").write_text("", encoding="utf-8")
+        encoding="utf-8", newline="\n")
+    (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {base}/sitemap.xml\n", encoding="utf-8", newline="\n")
+    (out / "CNAME").write_text(site["domain"] + "\n", encoding="utf-8", newline="\n")
+    (out / ".nojekyll").write_text("", encoding="utf-8", newline="\n")
     if contact_confirmed(cfg):
         # only point security reports at an address that is known to deliver
         expires = (_dt.datetime.now(UTC) + _dt.timedelta(days=SECURITY_TXT_DAYS)).strftime("%Y-%m-%dT00:00:00Z")
         (out / ".well-known").mkdir(exist_ok=True)
         (out / ".well-known" / "security.txt").write_text(
             f"Contact: mailto:{cfg['contact']['email']}\nExpires: {expires}\nPreferred-Languages: en\n"
-            f"Canonical: {base}/.well-known/security.txt\n", encoding="utf-8")
+            f"Canonical: {base}/.well-known/security.txt\n", encoding="utf-8", newline="\n")
     (out / "site.webmanifest").write_text(json.dumps({
         "name": site["name"], "short_name": site.get("wordmark") or site["name"], "start_url": "/", "display": "browser",
         "background_color": "#f2efe6", "theme_color": "#f2efe6",
         "icons": [{"src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png"},
                   {"src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml"}],
-    }, indent=1), encoding="utf-8")
+    }, indent=1), encoding="utf-8", newline="\n")
     return report
 
 
