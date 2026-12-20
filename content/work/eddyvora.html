@@ -2,15 +2,19 @@
 {
   "title": "Eddyvora",
   "updated": "2026-12-20",
-  "no": "02",
+  "no": "05",
   "description": "Eddyvora is my AI engineering and assistant system: autonomous agents, supervised. It runs coding agents in sandboxes and checks their work, and larger changes need my approval.",
   "kicker": "Case study · Supervised autonomous engineering",
   "headline": "Coding agents that have to <em>show&nbsp;their&nbsp;work.</em>",
   "facts": [
-    ["Project", "Mine: architecture and engineering direction"],
-    ["State", "Private · in active use"],
-    ["Stack", "Python, asyncio, FastAPI, SQLite"],
-    ["Hard rule", "Proposals, not merges, for its own code"]
+    ["Role", "Mine: design, development, testing and operation"],
+    ["State", "Private · in daily use on my own Linux server"],
+    ["Stack", "Python, FastAPI, SQLite, React, TypeScript, rootless containers, llama.cpp, Electron"],
+    ["Hard rule", "Only the back end can say work has started or finished"]
+  ],
+  "links": [
+    ["Public case study", "https://github.com/Moroccaned/eddyvora-ai-automation-showcase"],
+    ["CASE-01", "https://github.com/Moroccaned/eddyvora-ai-automation-showcase/blob/main/cases/CASE-01-false-started-message.md"]
   ]
 }
 ---
@@ -53,6 +57,12 @@
 </section>
 
 <section>
-<h2>Where it is now</h2>
-<p>Eddyvora is private and in daily use. It runs engineering tasks against Ruqora, multi-step research missions, and assistant work. This website is one of its outputs: it worked from my brief and project records under the rules above, and I decide what goes live.</p>
+<h2>When it says it's working</h2>
+<p>Once, a chat reply announced “Mission initiated” while no task existed, and at the same time a real task looked frozen while it was quietly writing 43 files. There were four root causes, among them a fallback model that described work it had not started and a progress report that only arrived at the end. The fix was structural: a reply that claims work has started is checked against what the back end actually did in that turn, and is visibly marked “Not started” when nothing is running.[[n: <a href="https://github.com/Moroccaned/eddyvora-ai-automation-showcase/blob/main/cases/CASE-01-false-started-message.md">Eddyvora CASE-01</a>.]]</p>
+</section>
+
+<section>
+<h2>How this site was made</h2>
+<p>This site was one of Eddyvora's tasks. It researched, designed, built and tested the first version in a sandbox, and an independent model reviewed every round. Then it stopped, as designed: its rules forbid it to publish, push or change DNS, and the reviewer would not approve a launch nobody had verified. It reported “not live” four times instead of claiming success.</p>
+<p>I finished it with Claude: we corrected what the sandbox could not see from my public records, moved the site into its own repository and published it. The design, the build and most of the tests are Eddyvora's.</p>
 </section>

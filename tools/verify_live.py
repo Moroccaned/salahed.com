@@ -64,8 +64,11 @@ def run(domain):
 
     def security_txt():
         status, _, body = _get("https", domain, "/.well-known/security.txt")
-        email = _site()["contact"]["email"]
-        return status == 200 and f"mailto:{email}".encode() in body, f"HTTP {status}"
+        c = _site()["contact"]
+        if c.get("email") and c.get("email_confirmed") is True:
+            return status == 200 and f"mailto:{c['email']}".encode() in body, f"HTTP {status}"
+        # no proven mailbox: nothing may point security reports at an address
+        return status == 404, f"HTTP {status} (expected 404: no confirmed address yet)"
 
     def canonical_home():
         _, _, body = _get("https", domain)
@@ -75,7 +78,7 @@ def run(domain):
     check("https://apex serves the site", https_ok)
     check("http://apex redirects to https", redirect("http", domain))
     check("https://www redirects to apex", redirect("https", "www." + domain))
-    check("security.txt names the confirmed address", security_txt)
+    check("security.txt matches the contact setup", security_txt)
     check("home page canonical URL", canonical_home)
     return results
 
@@ -86,7 +89,7 @@ def record(domain, results):
     lines += [f"| {n} | {'PASS' if ok else 'FAIL'} | {d.replace('|', '/')} |" for n, ok, d in results]
     lines += ["", "Manual (not checked by this script):", "",
               "- MX/TXT records unchanged from the step-6 copy (`dig +short MX`, `dig +short TXT`).",
-              "- A message sent to the contact address arrived.",
+              "- Every contact route on the page opens (LinkedIn, GitHub, and the email address once confirmed).",
               "- The site looks right on a phone, and the share card renders."]
     return "\n".join(lines) + "\n"
 

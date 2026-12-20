@@ -1,0 +1,52 @@
+---
+{
+  "title": "Frachtio",
+  "updated": "2026-12-20",
+  "no": "02",
+  "description": "Frachtio is transport management software for small Polish hauliers and freight forwarders: orders read from emails and PDFs, planning with compliance checks, invoicing and collections.",
+  "kicker": "Case study · Logistics",
+  "headline": "The office of a small haulier, <em>in&nbsp;one&nbsp;place.</em>",
+  "facts": [
+    ["Role", "Mine: product, research, engineering, deployment and the Polish website"],
+    ["State", "Live · public demo with sample data"],
+    ["Stack", "Python standard-library HTTP server, SQLite, JavaScript, Docker, Caddy"],
+    ["Language", "Polish interface; reminders in Polish, German and English"]
+  ],
+  "links": [
+    ["frachtio.com", "https://frachtio.com"],
+    ["Demo, no sign-in", "https://demo.frachtio.com"],
+    ["Public case study", "https://github.com/Moroccaned/frachtio-platform-showcase"]
+  ]
+}
+---
+<section>
+<h2>The problem</h2>
+<p>Small transport firms often run on email, spreadsheets and phone calls. The costly problems are practical ones: late payments, fraudulent carriers, trucks booked twice, documents that expire unnoticed, and order details retyped by hand from PDFs.[[n: <a href="https://github.com/Moroccaned/frachtio-platform-showcase">Frachtio case study</a>, “The problem it solves”.]]</p>
+</section>
+
+<section>
+<h2>What it does</h2>
+<div class="tablewrap"><table>
+<thead><tr><th scope="col">Area</th><th scope="col">What it does</th></tr></thead>
+<tbody>
+<tr><td>Order intake</td><td>AI reads transport orders from emails and PDFs. Business rules then check every field (dates, addresses, weights, cargo type) and a person confirms before anything is saved.</td></tr>
+<tr><td>Planning</td><td>A seven-day board per truck, with checks for dangerous goods (ADR), refrigerated cargo, weight limits, driver documents and double bookings.</td></tr>
+<tr><td>Partner checks</td><td>Polish VAT ID checksum, the Ministry of Finance “White List” of bank accounts, and EU VIES, before working with a client or carrier.</td></tr>
+<tr><td>Collections</td><td>Due dates from delivery documents, statutory late-payment interest and compensation, reminder letters in three languages.</td></tr>
+<tr><td>Fleet</td><td>Service plans by date and mileage, expiring inspections and medical certificates.</td></tr>
+<tr><td>Profitability</td><td>Costs and margin per order, vehicle and client.</td></tr>
+</tbody>
+</table></div>
+<p>The AI is deliberately the smallest part. It turns a messy PDF into a draft. Deterministic rules and a human decide what gets saved.</p>
+</section>
+
+<section>
+<h2>Built for real company data</h2>
+<p>Company accounts keep each company's data separate from the start. Two-factor sign-in, a forced password change on first sign-in, sign-in throttling, CSRF protection, security headers and an audit log of every change. Backups are encrypted, and releases are versioned with a rollback.</p>
+</section>
+
+<section>
+<h2>Support, from the support side</h2>
+<p>The part that comes most directly from my years in support is the operator console. An operator can open a customer's workspace to see exactly what they see, but <strong>view-only by default</strong>, for one hour, with a visible banner in the customer's app and an entry in both audit logs.[[n: <a href="https://github.com/Moroccaned/frachtio-platform-showcase">Frachtio case study</a>, “Support tooling”.]]</p>
+<p>That is the tool I wanted on the other side of a ticket: enough access to reproduce the problem, no way to change a customer's data by accident, and a record the customer can see.</p>
+</section>

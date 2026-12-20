@@ -4,7 +4,7 @@ import { chromium } from 'playwright';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 const here = path.dirname(fileURLToPath(import.meta.url));
-const b = await chromium.launch();
+const b = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
 const p = await b.newPage({ viewport: { width: 1300, height: 900 } });
 await p.goto('file://' + path.join(here, 'og.html'));
 await p.evaluate(() => document.fonts.ready);

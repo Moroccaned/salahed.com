@@ -1,7 +1,6 @@
 """Build-level tests for salahed.com.
 
-They run from this repository (python -m pytest tests) and, while the site lives inside
-the Ruqora repository, from there too via tests/test_salahed_site.py. These tests build it into a temp directory and check the things that would quietly rot:
+They run from this repository (python -m pytest tests) and in the publish workflow. They build it into a temp directory and check the things that would quietly rot:
 broken internal links, third-party requests, missing metadata, secrets in anything that
 would be published, an export that copies more than it should, and the site's own rule that notes are numbered and present.
 """
@@ -15,6 +14,13 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def _symlink(link, target, *a):
+    try:
+        link.symlink_to(target, *a)
+    except OSError as exc:  # Windows without Developer Mode; CI (Linux) always runs these
+        pytest.skip(f"cannot create symbolic links here: {exc}")
 
 
 def _load_build():
@@ -54,7 +60,8 @@ def _pages(out):
 
 def test_builds_every_page(dist):
     out, report = dist
-    for p in ("index.html", "work/ruqora/index.html", "work/eddyvora/index.html", "now/index.html", "404.html"):
+    for p in ("index.html", "work/ruqora/index.html", "work/frachtio/index.html", "work/catalogferry/index.html",
+              "work/french-ai-quality-lab/index.html", "work/eddyvora/index.html", "now/index.html", "404.html"):
         assert (out / p).is_file(), p
     for f in ("robots.txt", "sitemap.xml", "CNAME", "og.png", "favicon.svg", "apple-touch-icon.png",
               "site.webmanifest"):
@@ -109,7 +116,8 @@ def test_internal_links_resolve_and_nothing_is_third_party(dist):
 
 def test_notes_are_numbered_in_order(dist):
     out, _ = dist
-    for page in ("index.html", "work/ruqora/index.html", "work/eddyvora/index.html"):
+    for page in ("index.html", "work/ruqora/index.html", "work/frachtio/index.html", "work/catalogferry/index.html",
+                 "work/french-ai-quality-lab/index.html", "work/eddyvora/index.html"):
         doc = (out / page).read_text(encoding="utf-8")
         nums = [int(n) for n in re.findall(r'class="sn-ref" aria-label="Note (\d+)"', doc)]
         assert nums and nums == list(range(1, len(nums) + 1)), page
@@ -193,29 +201,73 @@ def _cfg():
     return json.loads((ROOT / "content" / "site.json").read_text(encoding="utf-8"))
 
 
-def test_release_build_refuses_an_unconfirmed_contact_address(tmp_path):
+def test_release_build_refuses_a_site_with_no_verified_contact_route(tmp_path):
     b = _load_build()
     cfg = _cfg()
-    cfg["contact"]["email_confirmed"] = False
-    with pytest.raises(SystemExit, match="not confirmed"):
+    cfg["contact"].update(email="hello@example.com", email_confirmed=False, links=[])
+    with pytest.raises(SystemExit, match="no verified contact route"):
         b.build(tmp_path / "rel", release=True, cfg=cfg)
     assert not (tmp_path / "rel").exists()
-    # a preview build still works, but doesn't point security reports at the address
-    b.build(tmp_path / "preview", cfg=cfg)
-    assert not (tmp_path / "preview" / ".well-known" / "security.txt").exists()
+    # an http (not https) link or an empty one is not a route either
+    cfg["contact"]["links"] = [{"label": "X", "url": ""}, {"label": "Y", "url": "http://example.com"}]
+    with pytest.raises(SystemExit, match="no verified contact route"):
+        b.build(tmp_path / "rel2", release=True, cfg=cfg)
+
+
+def test_an_unconfirmed_address_is_never_published(tmp_path):
+    b = _load_build()
+    cfg = _cfg()
+    cfg["contact"].update(email="unproven@example.com", email_confirmed=False)
+    b.build(tmp_path / "rel", release=True, cfg=cfg)   # the profile links are enough to release
+    for f in (tmp_path / "rel").rglob("*"):
+        if f.is_file() and f.suffix in TEXT:
+            assert "unproven@example.com" not in f.read_text(encoding="utf-8"), f
+    assert not (tmp_path / "rel" / ".well-known" / "security.txt").exists()
+    home = (tmp_path / "rel" / "index.html").read_text(encoding="utf-8")
+    assert "mailto:" not in home
+    assert 'href="https://www.linkedin.com/' in home      # the primary route is the big link
+
+
+def test_confirmed_email_becomes_the_primary_route(tmp_path):
+    b = _load_build()
+    cfg = _cfg()
+    cfg["contact"].update(email="hello@example.com", email_confirmed=True)
+    b.build(tmp_path / "rel", release=True, cfg=cfg)
+    home = (tmp_path / "rel" / "index.html").read_text(encoding="utf-8")
+    assert '<p class="email-big"><a href="mailto:hello@example.com">' in home
+    assert home.count("mailto:hello@example.com?subject=") == len(cfg["engage"]["intents"])
+    assert '"email": "mailto:hello@example.com"' in home
+    cfg["contact"].update(email="", email_confirmed=True)
+    with pytest.raises(SystemExit, match="email is empty"):
+        b.build(tmp_path / "bad", cfg=cfg)
 
 
 def test_confirmed_contact_ships_security_txt(tmp_path):
     b = _load_build()
     cfg = _cfg()
-    cfg["contact"]["email_confirmed"] = True
+    cfg["contact"].update(email="hello@example.com", email_confirmed=True)
     b.build(tmp_path / "rel", release=True, cfg=cfg)
     txt = (tmp_path / "rel" / ".well-known" / "security.txt").read_text()
-    assert f"Contact: mailto:{cfg['contact']['email']}" in txt
+    assert "Contact: mailto:hello@example.com" in txt
     exp = re.search(r"Expires: (\d{4}-\d{2}-\d{2})", txt).group(1)
     days = (datetime.date.fromisoformat(exp) - datetime.date.today()).days
     assert b.SECURITY_TXT_DAYS - 2 <= days <= b.SECURITY_TXT_DAYS + 1
     assert f"{b.SECURITY_TXT_DAYS} days" in (ROOT / "HOSTING.md").read_text()
+
+
+def test_published_facts_match_the_public_record(dist):
+    """The identity and links that were missing in the sandbox build: guard them against drift."""
+    out, _ = dist
+    home = (out / "index.html").read_text(encoding="utf-8")
+    assert "Salah Eddine Saadouni" in home
+    for url in ("https://ruqora.trade", "https://github.com/Moroccaned"):
+        assert url in home or any(url in p.read_text(encoding="utf-8") for p in _pages(out)), url
+    for slug in ("ruqora", "frachtio", "catalogferry", "french-ai-quality-lab", "eddyvora"):
+        assert f'href="/work/{slug}/"' in home, slug
+    ld = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', home, re.S).group(1))
+    person = next(g for g in ld["@graph"] if g["@type"] == "Person")
+    assert person["knowsLanguage"] == ["Arabic", "French", "English"]
+    assert "email" not in person or person["email"].startswith("mailto:")
 
 
 def test_dates_come_from_content_not_git_or_the_clock(dist):
@@ -293,7 +345,7 @@ def test_export_refuses_symbolic_links(tmp_path, link):
     outside.mkdir()
     (outside / "secret.html").write_text("PRIVATE")
     target = outside if link.endswith("dir") else outside / "secret.html"
-    (site / link).symlink_to(target)
+    _symlink((site / link), target)
     with pytest.raises(SystemExit, match="symbolic link"):
         mod.export(tmp_path / "out", root=site)
     assert not (tmp_path / "out").exists()
@@ -359,7 +411,7 @@ def test_build_refuses_symbolic_links(tmp_path, link):
     target = outside if link.endswith("dir") else outside / "secret"
     if (site / link).exists():
         (site / link).unlink()
-    (site / link).symlink_to(target)
+    _symlink((site / link), target)
     out = tmp_path / "dist"
     with pytest.raises(SystemExit, match="symbolic link"):
         _build_from(site).build(out)
@@ -374,14 +426,13 @@ def _verify_module():
 
 
 def _fake_host(mod, monkeypatch, *, addrs, http_redirects=True):
-    email = mod._site()["contact"]["email"].encode()
     home = b'<html><link rel="canonical" href="https://salahed.com/"></html>'
 
     def get(scheme, host, path="/"):
         if scheme == "http" or host.startswith("www."):
             return (301, {"location": "https://salahed.com/"}, b"") if http_redirects else (200, {}, home)
         if path == "/.well-known/security.txt":
-            return 200, {}, b"Contact: mailto:" + email + b"\n"
+            return 404, {}, b""     # no confirmed address in site.json yet
         return 200, {}, home
 
     monkeypatch.setattr(mod, "_get", get)

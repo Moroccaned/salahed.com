@@ -1,0 +1,49 @@
+---
+{
+  "title": "French AI Quality Lab",
+  "updated": "2026-12-20",
+  "no": "04",
+  "description": "An open-source workspace for testing how well AI assistants handle French: 112 original cases, explainable rule-based checks, human review, defect tracking, regression and a real four-model benchmark.",
+  "kicker": "Case study · AI evaluation",
+  "headline": "Where AI gets French <em>wrong.</em>",
+  "facts": [
+    ["Role", "Mine: dataset, evaluation engine, web app and tests"],
+    ["State", "Open source · runs locally on Windows, macOS and Linux"],
+    ["Stack", "Python, FastAPI, React, pytest, Playwright"],
+    ["Tests", "416 passed, 3 skipped on the published code (11 December 2026)"]
+  ],
+  "links": [
+    ["Source on GitHub", "https://github.com/Moroccaned/french-ai-quality-lab"]
+  ]
+}
+---
+<section>
+<h2>Why French</h2>
+<p>AI assistants are mostly tested in English. French has its own traps: agreement, the subjunctive, <em>tu</em> and <em>vous</em>, false friends, Belgian and Swiss numbers, and the way a summary can quietly drop a negation. I speak French at C1 and spent years supporting French-speaking customers, so I built the test suite I would have wanted.</p>
+</section>
+
+<section>
+<h2>What it is</h2>
+<p>112 original cases in six categories: translation, grammar and spelling, summarisation, conversation, voice intent, and nuance and register. Each case has a reference answer, accepted alternatives and the checks that apply. A Python engine runs explainable rule-based checks, and a web app handles runs, human review with a word diff, defect tracking from <em>Open</em> to <em>Closed</em>, and regression between runs.[[n: <a href="https://github.com/Moroccaned/french-ai-quality-lab">French AI Quality Lab</a> README, “What it does” and “Dataset”.]]</p>
+<p>Two rules keep it honest. A human verdict never overwrites the automated result; both are kept. And detected failures are never filed as defects automatically: a person decides.</p>
+</section>
+
+<section>
+<h2>A real benchmark</h2>
+<p>On 25 November 2026 four models answered the same 112 cases at temperature 0, scored by the same 14 rule-based checks:</p>
+<div class="tablewrap"><table>
+<thead><tr><th scope="col">Model (provider)</th><th scope="col">Automated pass</th><th scope="col">Median latency</th></tr></thead>
+<tbody>
+<tr><td><code>qwen/qwen3.8-27b</code> (Groq)</td><td class="num">101 / 109 · 92.7%</td><td class="num">204 ms</td></tr>
+<tr><td><code>openai/gpt-oss-20b</code> (Groq)</td><td class="num">97 / 105 · 92.4%</td><td class="num">398 ms</td></tr>
+<tr><td><code>openai/gpt-oss-120b</code> (Groq)</td><td class="num">100 / 109 · 91.7%</td><td class="num">550 ms</td></tr>
+<tr><td><code>gemini-3.5-flash-lite</code> (Google)</td><td class="num">94 / 106 · 88.7%</td><td class="num">752 ms</td></tr>
+</tbody>
+</table></div>
+<p>These are automated rates only, and no overall winner is declared. The interesting part is what the checks caught. All four models wrote « quel que soit la météo », where the feminine noun needs « <strong>quelle</strong> que soit ». Two summaries of a product recall dropped the safety instruction « ne pas consommer ». Three turned « fin de l'année prochaine » into « d'ici fin 2025 », a date the source never gave.[[n: <a href="https://github.com/Moroccaned/french-ai-quality-lab/blob/main/docs/V3_BENCHMARK_2026-11-25.md">V3 benchmark report</a>, 25 November 2026.]]</p>
+</section>
+
+<section>
+<h2>Testing the tests</h2>
+<p>The benchmark report also lists the cases where <strong>the checks themselves were wrong</strong>, and how they were handled. 116 accepted alternative answers document valid paraphrases, and a permanent test requires every alternative to pass its own case's checks, so a check cannot silently reject a correct answer. A test suite is only useful if its own errors are tracked as carefully as the product's.</p>
+</section>

@@ -1,37 +1,43 @@
 {
-  "_comment": "Everything public on salahed.com that is not a long-form page lives here. Edit, run `python3 build.py`, and push. [[n: ...]] in any text field becomes a numbered margin note. Write only what you can source.",
+  "_comment": "Everything public on salahed.com that is not a long-form page lives here. Edit, run `python build.py`, and push. [[n: ...]] in any text field becomes a numbered margin note. Write only what you can source: every fact here comes from a public page Salah Eddine controls (GitHub profile and case studies, the product sites).",
 
   "site": {
     "domain": "salahed.com",
     "url": "https://salahed.com",
-    "name": "Salahed",
-    "title": "Salahed: AI systems and software that check their own work",
-    "description": "Salahed builds supervised AI coding-agent systems and data tools that verify what they produce, with a background in IT support, service management and testing.",
+    "name": "Salah Eddine Saadouni",
+    "wordmark": "salahed",
+    "title": "Salah Eddine Saadouni: independent software, built to be checked",
+    "description": "Salah Eddine Saadouni builds and runs his own software from Warsaw: Ruqora, Frachtio, CatalogFerry, Eddyvora and the French AI Quality Lab, after five years in IT support and service management.",
     "locale": "en",
     "updated": "2026-12-20"
   },
 
   "person": {
-    "name": "Salahed",
+    "name": "Salah Eddine Saadouni",
+    "job_title": "Independent software developer",
+    "locality": "Warsaw",
+    "country": "PL",
+    "languages": ["Arabic", "French", "English"],
     "same_as": []
   },
 
   "contact": {
-    "email": "hello@salahed.com",
-    "_email_confirmed": "Set to true only after a test message to this address has arrived. The publish workflow refuses to deploy until then, and security.txt is left out.",
+    "_email": "Leave email empty, or set email_confirmed to true only after a test message to it has arrived. An unconfirmed address is never published.",
+    "email": "",
     "email_confirmed": false,
+    "primary": "LinkedIn",
     "links": [
-      { "label": "GitHub", "url": "" },
-      { "label": "LinkedIn", "url": "" }
+      { "label": "LinkedIn", "url": "https://www.linkedin.com/in/salah-eddine-saadouni-598376181/", "note": "Message me" },
+      { "label": "GitHub", "url": "https://github.com/Moroccaned", "note": "Code and case studies" }
     ]
   },
 
   "hero": {
-    "who": "Salahed",
-    "role": "Engineer · AI systems and software quality",
+    "who": "Salah Eddine Saadouni",
+    "role": "Independent software · Warsaw",
     "headline": "Software that <em>has to be</em> right.",
-    "lede": "I build supervised AI coding-agent systems and data tools that check their own output. I got here through IT support, IT service management and software testing, where the job is finding out whether things really do what they claim.",
-    "reading_note": "Claims about my projects carry a numbered note naming the record they come from. Most of those records are private. Ask, and I'll walk you through them."
+    "lede": "I build and run my own products: a market-data platform, transport management software, a price-list tool on the Microsoft Store, and the AI system that helps me build them. Before that I spent five years in IT support and service management, where the job is finding out whether things really do what they claim. I still work that way.",
+    "reading_note": "Every product below is real. Four are live or open source and one is private. Numbered notes say where a claim comes from, so you can check it."
   },
 
   "index": [
@@ -39,59 +45,91 @@
       "no": "01",
       "name": "Ruqora",
       "slug": "ruqora",
-      "domain": "Market intelligence",
-      "summary": "Read-only research engine for new Solana tokens. It reads pool reserves from the chain, judges established pools on their own trajectory, and judges new launches on creator record and launch structure.",
-      "state": "Research beta · paper trading"
+      "domain": "Market data",
+      "summary": "A live research platform for new Solana tokens: what is launching, which risk signals each one shows, and the evidence behind every flag.",
+      "state": "Live · ruqora.trade"
     },
     {
       "no": "02",
+      "name": "Frachtio",
+      "slug": "frachtio",
+      "domain": "Logistics",
+      "summary": "Transport management for Polish hauliers and forwarders: orders read from emails and PDFs, planning with ADR and document checks, invoicing and collections.",
+      "state": "Live · public demo"
+    },
+    {
+      "no": "03",
+      "name": "CatalogFerry",
+      "slug": "catalogferry",
+      "domain": "E-commerce data",
+      "summary": "Turns the price list a wholesaler sends into a file a shop accepts: Allegro, Shopify, WooCommerce, Shoper, Base, PrestaShop. Purchase prices never leave the computer.",
+      "state": "Microsoft Store · web"
+    },
+    {
+      "no": "04",
+      "name": "French AI Quality Lab",
+      "slug": "french-ai-quality-lab",
+      "domain": "AI evaluation",
+      "summary": "Tests how well AI assistants handle French: 112 original cases, explainable checks, human review, defect tracking and a real four-model benchmark.",
+      "state": "Open source"
+    },
+    {
+      "no": "05",
       "name": "Eddyvora",
       "slug": "eddyvora",
       "domain": "AI engineering",
-      "summary": "My AI engineering and personal-assistant system: autonomous agents, supervised. Coding agents work in sandboxes. A supervisor scans, commits and tests their work, and larger changes wait for my approval.",
-      "state": "Private · in active use"
+      "summary": "My AI assistant and engineering system. Agents work in sandboxes; a supervisor runs the tests itself, a different model reviews, and anything with real-world effect waits for me.",
+      "state": "Private · in daily use"
     }
   ],
 
-  "also": [
-    { "name": "CatalogFerry", "summary": "catalog and document processing" },
-    { "name": "Frachtio", "summary": "logistics and transport software" }
-  ],
-  "also_note": "Not written up here yet. Ask if either is relevant to you.",
-
   "principles": [
     {
-      "title": "Safe by construction, not by promise.",
-      "body": "Ruqora is read-only: there is no wallet and no private key anywhere in the project, so it cannot trade or move funds.[[n: Ruqora README: “It is read-only. There is no wallet and no private key anywhere in this project, so it cannot trade or move funds by construction.”]] Eddyvora is never permitted to sign transactions or trade, and changes to its own code are proposals until I approve them.[[n: Eddyvora standing constraints (private): self-modification is proposal-only; wallet signing and trading never.]]"
+      "title": "Reproduce it before you fix it.",
+      "body": "The habit comes from support: reproduce the problem, collect evidence, find the real cause, fix it without side effects, and explain the result to the person affected. Ruqora's public case studies are written in exactly that structure: report, triage, investigation, root cause, resolution, communication.[[n: <a href=\"https://github.com/Moroccaned/ruqora-fintech-showcase\">Ruqora case study</a> on GitHub, “Support investigations”.]]"
     },
     {
-      "title": "Evidence before claims.",
-      "body": "Eddyvora stores a lesson as verified only when there is evidence for it. Approaches that failed are marked <span class=\"smallcaps\">do not repeat</span>.[[n: Eddyvora Knowledge Core (private). Lessons are recorded when engineering tasks finish.]] Ruqora's documentation has a section called “Honest limits”, listing what the system cannot see alongside what it can."
+      "title": "Evidence before “done”.",
+      "body": "In Eddyvora a task is complete only when the change exists, the supervisor's own test run passed and a different model approved it. When the assistant once announced work that was not running, the fix made that impossible: only the back end can now say a task has started.[[n: <a href=\"https://github.com/Moroccaned/eddyvora-ai-automation-showcase\">Eddyvora case study</a>, CASE-01.]]"
+    },
+    {
+      "title": "Say what it cannot do.",
+      "body": "Ruqora shows its own health as the back end reports it, amber included. The French AI Quality Lab declares no overall winner between models, and lists the cases where its own checks were wrong.[[n: <a href=\"https://github.com/Moroccaned/french-ai-quality-lab\">French AI Quality Lab</a> README, “Real results”.]]"
     },
     {
       "title": "Small, reversible changes.",
-      "body": "Ruqora releases ship one change at a time. Each one is checked against what is actually running, verified after it goes live, and comes with a way back.[[n: Ruqora release procedure (private owner records). Operational details are deliberately left out of this site.]]"
+      "body": "Ruqora, Frachtio and Eddyvora each release as versioned packages with a one-step way back. Ruqora's server changes are watched for a fixed period after install before they count."
     }
   ],
 
   "background": {
-    "body": "Before building software I worked in IT support and IT service management, then in software testing, then in automation. AI development grew out of that. I ask an agent the same question I used to ask of a release: does it actually work, and how do we know?",
-    "international": "I have an international background and work in more than one language.",
-    "languages": []
+    "intro": "From 2019 to 2024 I worked in customer support and IT service management in Warsaw, in French and English. Since 2026 I build and run my own software.",
+    "roles": [
+      { "years": "2026 –", "role": "Python developer, own products and freelance", "org": "Self-employed, Warsaw" },
+      { "years": "2023 – 2024", "role": "IT support agent, bilingual client operations (French / English)", "org": "Diebold Nixdorf", "detail": "Technical support for banking and retail clients. Cases in ServiceNow and Oracle E-Business Suite, within SLA." },
+      { "years": "2021 – 2022", "role": "IT service management specialist", "org": "Majorel", "detail": "Incident coordination in Jira and ITSM tools. Multilingual escalations by phone, email and chat." },
+      { "years": "2019 – 2021", "role": "Customer support and pre-sales specialist", "org": "Webhelp", "detail": "Customer requests within quality and productivity targets. Inbound pre-sales enquiries." }
+    ],
+    "languages": [
+      { "name": "Arabic", "level": "native" },
+      { "name": "French", "level": "C1" },
+      { "name": "English", "level": "C1" }
+    ],
+    "skills": "Python, FastAPI, SQLite, JavaScript and TypeScript, React, Linux, Docker, Cloudflare · pytest, Playwright, test design, regression · ServiceNow, Jira, incident and SLA work · evaluating LLM output."
   },
 
   "engage": {
-    "intro": "Write to me about any of these.",
+    "intro": "I'm open to the following. LinkedIn is the fastest way to reach me.",
     "intents": [
-      { "id": "role", "label": "Roles", "subject": "Role", "body": "Engineering roles in AI systems, automation, QA or reliability. Remote or international." },
-      { "id": "consulting", "label": "Consulting", "subject": "Consulting", "body": "Agent workflows, test automation and data pipelines that need to be trustworthy." },
-      { "id": "partnership", "label": "Partnerships", "subject": "Partnership", "body": "Building something together, or bringing one of my products into yours." },
-      { "id": "investment", "label": "Investment", "subject": "Investment", "body": "Early conversations about where Ruqora or Eddyvora could go next. Ruqora is a research beta and Eddyvora is a private tool, and I will tell you exactly where each one stands." }
+      { "id": "role", "label": "Roles", "subject": "Role", "body": "QA, support engineering, automation or AI-quality roles where French and English both matter. Warsaw or remote." },
+      { "id": "freelance", "label": "Freelance", "subject": "Freelance", "body": "Python tools, test automation and data pipelines that have to be trustworthy." },
+      { "id": "products", "label": "Products", "subject": "Products", "body": "Using Frachtio or CatalogFerry in your company, or connecting them to what you already run." },
+      { "id": "partnership", "label": "Partnerships", "subject": "Partnership", "body": "Building something together, or an early conversation about where one of these products could go." }
     ]
   },
 
   "colophon": {
-    "made_with": "Built with Eddyvora, my supervised coding-agent system, from my brief and project records. Static HTML and CSS, no JavaScript.",
+    "made_with": "Built with Eddyvora, my supervised AI engineering system, and Claude, from public records of my work. Static HTML and CSS, no JavaScript.",
     "type": "Set in Newsreader and JetBrains Mono (SIL Open Font License)."
   }
 }

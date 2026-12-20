@@ -37,7 +37,7 @@ jobs:
           npm install --no-audit --no-fund
           npx playwright install --with-deps chromium-headless-shell
           node tests/browser_check.mjs dist
-      - name: Release build (refuses an unconfirmed contact address)
+      - name: Release build (refuses a site with no verified contact route)
         run: python build.py --release dist
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'

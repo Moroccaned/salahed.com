@@ -133,7 +133,20 @@ def content_date(value, where: str) -> str:
 
 
 def contact_confirmed(cfg) -> bool:
-    return cfg["contact"].get("email_confirmed") is True
+    """True only for an email address that has been proven to deliver."""
+    c = cfg["contact"]
+    return bool(c.get("email")) and c.get("email_confirmed") is True
+
+
+def contact_links(cfg) -> list[dict]:
+    """Public profile links (LinkedIn, GitHub...). Only https URLs count as a contact route."""
+    return [l for l in cfg["contact"].get("links", []) if str(l.get("url", "")).startswith("https://")]
+
+
+def primary_link(cfg) -> dict | None:
+    links = contact_links(cfg)
+    want = cfg["contact"].get("primary")
+    return next((l for l in links if l["label"] == want), links[0] if links else None)
 
 
 def kb(n: int) -> str:
@@ -165,7 +178,7 @@ MARK = (
     "</svg>"
 )
 
-NAV = [("Work", "/#work"), ("How I work", "/#method"), ("Now", "/now/"), ("Contact", "/#contact")]
+NAV = [("Work", "/#work"), ("About", "/#background"), ("Now", "/now/"), ("Contact", "/#contact")]
 CSP = ("default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; "
        "connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'")
 
@@ -179,7 +192,7 @@ def head(cfg, *, title, description, path, css, og_type="website", jsonld=None, 
         ld = '<script type="application/ld+json">' + json.dumps(jsonld, ensure_ascii=False).replace("</", "<\\/") + "</script>\n"
     canon = (f'<link rel="canonical" href="{esc(url)}">\n<meta property="og:url" content="{esc(url)}">\n'
              if index else '<meta name="robots" content="noindex">\n')
-    alt = f"{site['name']}: Software that has to be right."
+    alt = f"{site['name']}: software that has to be right."
     return f"""<!doctype html>
 <html lang="{esc(site['locale'])}">
 <head>
@@ -219,7 +232,7 @@ def masthead(cfg, current: str = "", section: str = "") -> str:
     return f"""<a class="skip" href="#main">Skip to content</a>
 <header class="masthead">
 <div class="wrap masthead-in">
-<a class="brand" href="/" aria-label="{esc(cfg['site']['name'])}, home">{MARK}<span class="brand-word">{esc(cfg['site']['name'].lower())}</span></a>
+<a class="brand" href="/" aria-label="{esc(cfg['site']['name'])}, home">{MARK}<span class="brand-word">{esc(cfg['site'].get('wordmark') or cfg['site']['name'].lower())}</span></a>
 <nav aria-label="Primary"><ul>{''.join(items)}</ul></nav>
 </div>
 </header>
@@ -229,7 +242,7 @@ def masthead(cfg, current: str = "", section: str = "") -> str:
 def footer(cfg) -> str:
     col = cfg["colophon"]
     year = _dt.datetime.now(UTC).year
-    links = [l for l in cfg["contact"].get("links", []) if l.get("url")]
+    links = contact_links(cfg)
     link_html = "".join(f'<li><a href="{esc(l["url"])}" rel="me">{esc(l["label"])}</a></li>' for l in links)
     return f"""<footer class="colophon">
 <div class="wrap colophon-in">
@@ -296,9 +309,6 @@ def page_home(cfg, css):
 <span class="row-state">{esc(item['state'])}</span>
 </li>""")
     also = ""
-    if cfg.get("also"):
-        items = " · ".join(f"<strong>{esc(a['name'])}</strong>, {esc(a['summary'])}" for a in cfg["also"])
-        also = f'<p class="also"><span class="also-k">Also</span> {items}. {esc(cfg.get("also_note", ""))}</p>'
     work = f"""<section class="band" aria-labelledby="work-h" id="work">
 <div class="wrap grid">
 {label('Work', 'work-h')}
@@ -325,35 +335,54 @@ def page_home(cfg, css):
 </section>"""
 
     bg = cfg["background"]
+    roles = "".join(
+        f"""<li><span class="cv-years">{esc(r['years'])}</span><div class="cv-what"><h3>{esc(r['role'])}</h3>
+<p class="cv-org">{esc(r['org'])}</p>{f'<p class="cv-detail">{esc(r["detail"])}</p>' if r.get('detail') else ''}</div></li>"""
+        for r in bg.get("roles", []))
     langs = ""
     if bg.get("languages"):
-        langs = '<p class="langs">' + " · ".join(esc(l) for l in bg["languages"]) + "</p>"
+        langs = ('<dl class="langs">' + "".join(
+            f'<div><dt>{esc(l["name"])}</dt><dd>{esc(l["level"])}</dd></div>' for l in bg["languages"]) + "</dl>")
+    skills = f'<p class="skills"><span class="skills-k">Tools</span> {esc(bg["skills"])}</p>' if bg.get("skills") else ""
     background = f"""<section class="band" aria-labelledby="bg-h" id="background">
 <div class="wrap grid">
 {label('Background', 'bg-h')}
 <div class="main">
-<p class="statement">{notes(bg['body'])}</p>
-<p>{notes(bg['international'])}</p>{langs}
+<p class="statement">{notes(bg['intro'])}</p>
+<ol class="cv" role="list">{roles}</ol>
+{langs}{skills}
 </div>
 </div>
 </section>"""
 
     eng = cfg["engage"]
-    lines = "".join(
-        f"""<li><a href="mailto:{esc(email)}?subject={esc(it['subject'])}%20(via%20{esc(site['domain'])})">
+    links = contact_links(cfg)
+    prim = primary_link(cfg)
+    if contact_confirmed(cfg):
+        big = f'<p class="email-big"><a href="mailto:{esc(email)}">{esc(email)}</a></p>'
+        lines = "".join(
+            f"""<li><a href="mailto:{esc(email)}?subject={esc(it['subject'])}%20(via%20{esc(site['domain'])})">
 <span class="ask-k">{esc(it['label'])}</span><span class="ask-b">{esc(it['body'])}</span><span class="arrow" aria-hidden="true">→</span></a></li>"""
-        for it in eng["intents"]
-    )
-    links = [l for l in cfg["contact"].get("links", []) if l.get("url")]
+            for it in eng["intents"])
+    else:
+        # no proven mailbox yet: the primary public profile is the route, and nothing pretends otherwise
+        big = (f'<p class="email-big"><a href="{esc(prim["url"])}" rel="me">{esc(prim.get("note") or prim["label"])} '
+               f'on {esc(prim["label"])}<span class="arrow" aria-hidden="true"> ↗</span></a></p>') if prim else ""
+        lines = "".join(
+            f"""<li><div class="ask"><span class="ask-k">{esc(it['label'])}</span><span class="ask-b">{esc(it['body'])}</span></div></li>"""
+            for it in eng["intents"])
+    others = [l for l in links if l is not prim or contact_confirmed(cfg)]
     elsewhere = ""
-    if links:
-        elsewhere = '<p class="elsewhere">Elsewhere: ' + ", ".join(
-            f'<a href="{esc(l["url"])}" rel="me">{esc(l["label"])}</a>' for l in links) + "</p>"
+    if others:
+        elsewhere = '<ul class="elsewhere" role="list">' + "".join(
+            f'<li><a href="{esc(l["url"])}" rel="me"><span class="ask-k">{esc(l["label"])}</span>'
+            f'<span>{esc(l.get("note", ""))}</span><span class="arrow" aria-hidden="true">↗</span></a></li>'
+            for l in others) + "</ul>"
     contact = f"""<section class="band contact" aria-labelledby="contact-h" id="contact">
 <div class="wrap grid">
 {label('Contact', 'contact-h')}
 <div class="main wide">
-<p class="email-big"><a href="mailto:{esc(email)}">{esc(email)}</a></p>
+{big}
 <p class="intro">{notes(eng['intro'])}</p>
 <ul class="asks" role="list">{lines}</ul>
 {elsewhere}
@@ -361,15 +390,22 @@ def page_home(cfg, css):
 </div>
 </section>"""
 
-    same = [l["url"] for l in links] + cfg["person"].get("same_as", [])
+    person = cfg["person"]
+    same = [l["url"] for l in links] + person.get("same_as", [])
     jsonld = {
         "@context": "https://schema.org",
         "@graph": [
             {"@type": "WebSite", "@id": site["url"] + "/#site", "url": site["url"] + "/", "name": site["name"],
-             "description": site["description"]},
-            {"@type": "Person", "@id": site["url"] + "/#person", "name": cfg["person"]["name"], "url": site["url"] + "/",
-             "description": site["description"], "email": "mailto:" + email,
-             "knowsAbout": ["AI agents", "Software testing", "Automation", "IT service management"],
+             "description": site["description"], "inLanguage": site["locale"]},
+            {"@type": "Person", "@id": site["url"] + "/#person", "name": person["name"], "url": site["url"] + "/",
+             "description": site["description"],
+             **({"jobTitle": person["job_title"]} if person.get("job_title") else {}),
+             **({"email": "mailto:" + email} if contact_confirmed(cfg) else {}),
+             **({"address": {"@type": "PostalAddress", "addressLocality": person["locality"],
+                             "addressCountry": person.get("country", "")}} if person.get("locality") else {}),
+             **({"knowsLanguage": person["languages"]} if person.get("languages") else {}),
+             "knowsAbout": ["Software testing", "Quality assurance", "IT service management", "Python",
+                            "AI evaluation", "Automation"],
              **({"sameAs": same} if same else {})},
         ],
     }
@@ -388,6 +424,11 @@ def page_article(cfg, css, *, meta, content, path, modified, next_link=None, cur
         facts = '<dl class="facts">' + "".join(
             f'<div><dt>{esc(k)}</dt><dd>{notes(esc(v))}</dd></div>' for k, v in meta["facts"]
         ) + "</dl>"
+    public = ""
+    if meta.get("links"):
+        public = '<ul class="publinks" role="list">' + "".join(
+            f'<li><a href="{esc(u)}"><span>{esc(t)}</span><span class="arrow" aria-hidden="true">↗</span></a></li>'
+            for t, u in meta["links"]) + "</ul>"
     updated = ""
     if meta.get("updated"):
         d = meta["updated"]
@@ -414,7 +455,7 @@ def page_article(cfg, css, *, meta, content, path, modified, next_link=None, cur
 <p class="kicker">{esc(meta['kicker'])}</p>
 <h1>{meta['headline']}</h1>
 <p class="lede">{notes(meta['description'])}</p>
-{facts}{updated}
+{facts}{public}{updated}
 </div>
 </div>
 </header>
@@ -453,11 +494,13 @@ def build(out: Path, *, release: bool = False, cfg: dict | None = None) -> dict:
     it refuses to produce a site whose only contact route hasn't been confirmed."""
     cfg = cfg or json.loads(regular(CONTENT / "site.json").read_text(encoding="utf-8-sig"))
     site = cfg["site"]
-    if release and not contact_confirmed(cfg):
+    if release and not (contact_confirmed(cfg) or contact_links(cfg)):
         raise SystemExit(
-            f"release build refused: contact.email ({cfg['contact']['email']}) is not confirmed.\n"
-            "Send a test message to it, check it arrives, then set contact.email_confirmed to true "
-            "in content/site.json (see HOSTING.md, step 2).")
+            "release build refused: the site has no verified contact route. Add an https profile link to "
+            "contact.links, or set contact.email and, after a test message to it has arrived, "
+            "contact.email_confirmed (see HOSTING.md).")
+    if cfg["contact"].get("email_confirmed") and not cfg["contact"].get("email"):
+        raise SystemExit("contact.email_confirmed is true but contact.email is empty")
     out = safe_out(out)
 
     slugs = [i["slug"] for i in cfg["index"]]
@@ -533,7 +576,7 @@ def build(out: Path, *, release: bool = False, cfg: dict | None = None) -> dict:
             f"Contact: mailto:{cfg['contact']['email']}\nExpires: {expires}\nPreferred-Languages: en\n"
             f"Canonical: {base}/.well-known/security.txt\n", encoding="utf-8")
     (out / "site.webmanifest").write_text(json.dumps({
-        "name": site["name"], "short_name": site["name"], "start_url": "/", "display": "browser",
+        "name": site["name"], "short_name": site.get("wordmark") or site["name"], "start_url": "/", "display": "browser",
         "background_color": "#f2efe6", "theme_color": "#f2efe6",
         "icons": [{"src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png"},
                   {"src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml"}],
