@@ -516,7 +516,11 @@ def test_home_page_shows_product_screens_but_loads_only_text_first(dist):
 
 
 GENERIC_HEADINGS = {"The problem", "The approach", "The idea", "The architecture", "What it does", "What it is",
-                    "Overview", "Operations", "Features", "Results", "Background", "Introduction"}
+                    "Overview", "Operations", "Features", "Results", "Background", "Introduction",
+                    "The solution", "How it works", "Architecture", "Limits", "Limitations", "Honest limits",
+                    "What it cannot catch", "What it can't catch", "What I learned", "Lessons learned",
+                    "Getting paid", "Built for real company data", "Support, from the support side",
+                    "Outcome", "Outcomes", "Impact", "Next steps", "Summary", "Context", "Challenges"}
 
 
 def test_case_study_headings_are_specific(dist):
@@ -526,7 +530,8 @@ def test_case_study_headings_are_specific(dist):
         doc = (out / "work" / slug / "index.html").read_text(encoding="utf-8")
         heads = [re.sub(r"<[^>]+>", "", h).strip() for h in re.findall(r"<h2[^>]*>(.*?)</h2>", doc, re.S)]
         assert heads, slug
-        assert not GENERIC_HEADINGS & set(heads), (slug, heads)
+        generic = {g.casefold().rstrip(".") for g in GENERIC_HEADINGS}
+        assert not [h for h in heads if h.casefold().rstrip(".") in generic], (slug, heads)
 
 
 def test_now_page_is_dated_with_the_launch(dist):
