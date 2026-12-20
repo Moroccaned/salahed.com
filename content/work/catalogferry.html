@@ -20,12 +20,12 @@
 }
 ---
 <section>
-<h2>The problem</h2>
+<h2>Every wholesaler sends a different price list</h2>
 <p>A small Polish shop gets its stock from wholesalers, and every wholesaler sends a different price list: Windows-1250 CSV files, prices written as “449,00 zł”, stock written as “brak” or “&gt;20”, and barcodes that Excel has already turned into “5.90123E+12”. Each shop platform wants its own import format. Without a tool, someone fixes the difference by hand whenever the price list changes.</p>
 </section>
 
 <section>
-<h2>What it does</h2>
+<h2>From “449,00 zł” to a file the shop accepts</h2>
 <p>CatalogFerry opens the price list, or the wholesaler's feed link, and writes an import file for Allegro, Shopify, WooCommerce, Shoper, Base, PrestaShop, Google Merchant, Ceneo or Excel. On the way it:</p>
 <ul>
 <li>reads Polish Windows-1250 correctly and writes UTF-8;</li>
@@ -37,11 +37,11 @@
 </section>
 
 <section>
-<h2>Grouped by cause</h2>
+<h2>Hundreds of warnings, grouped by cause</h2>
 <p>A bad file produces hundreds of warnings, and nobody reads hundreds of warnings. CatalogFerry's repair step groups problems by cause. Each group says whether it is a safe fix, a decision for the shop owner, or something only the supplier can provide. That is triage, the first thing you learn on a support desk, applied to a CSV file.</p>
 </section>
 
 <section>
-<h2>Where it runs</h2>
+<h2>Purchase prices stay on the shop's own computer</h2>
 <p>It is a Windows app from the Microsoft Store, and the same tool runs in any browser. Neither needs an account, and neither uploads the file: a shop's purchase prices are its margin, and they stay on its own computer.</p>
 </section>

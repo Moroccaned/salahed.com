@@ -19,19 +19,19 @@
 }
 ---
 <section>
-<h2>Why French</h2>
+<h2>The traps French sets for AI assistants</h2>
 <p>French has its own traps for AI assistants: agreement, the subjunctive, <em>tu</em> and <em>vous</em>, false friends, Belgian and Swiss numbers, and the way a summary can quietly drop a negation. I speak French at C1 and spent years supporting French-speaking customers, so I built the test suite I would have wanted.</p>
 </section>
 
 <section>
-<h2>What it is</h2>
+<h2>Machine checks, and a person who decides</h2>
 <p>112 original cases in six categories: translation, grammar and spelling, summarisation, conversation, voice intent, and nuance and register. Each case has a reference answer, accepted alternatives and the checks that apply. A Python engine runs explainable rule-based checks, and a web app handles runs, human review with a word diff, defect tracking from <em>Open</em> to <em>Closed</em>, and regression between runs.[[n: <a href="https://github.com/Moroccaned/french-ai-quality-lab">French AI Quality Lab</a> README, “What it does” and “Dataset”.]]</p>
 [[exhibit: lab-review]]
 <p>Two rules keep it honest. A human verdict never overwrites the automated result; both are kept. And detected failures are never filed as defects automatically: a person decides.</p>
 </section>
 
 <section>
-<h2>A real benchmark</h2>
+<h2>« quel que soit la météo »: what four models got wrong</h2>
 <p>On 25 November 2026 four models answered the same 112 cases at temperature 0, scored by the same 14 rule-based checks:</p>
 <div class="tablewrap"><table>
 <thead><tr><th scope="col">Model (provider)</th><th scope="col">Automated pass</th><th scope="col">Median latency</th></tr></thead>
@@ -46,6 +46,6 @@
 </section>
 
 <section>
-<h2>Testing the tests</h2>
+<h2>When the checks themselves were wrong</h2>
 <p>The benchmark report also lists the cases where <strong>the checks themselves were wrong</strong>, and how they were handled. 116 accepted alternative answers document valid paraphrases, and a permanent test requires every alternative to pass its own case's checks, so a check cannot silently reject any of those recorded correct answers. A test suite is only useful if its own errors are tracked as carefully as the product's.</p>
 </section>

@@ -20,13 +20,13 @@
 }
 ---
 <section>
-<h2>The problem</h2>
+<h2>A token called healthy, just before the rug pull</h2>
 <p>New Solana tokens live and die in minutes. A rug pull, where the creator drains the pool, can be over before a cached market API has updated. Ruqora began with a bot that reported a token as healthy just before it was rugged, and with the question of why.</p>
 <p>There were two causes. The market API behind the old bot was cached: polled every two seconds, it returned identical data for ten cycles in a row. And a single snapshot cannot show a trend. A pool holding $30k looks the same whether that money is arriving or leaving.[[n: Private: Ruqora engineering notes, measured against the API. Its aggregates moved every 20–30 seconds. I can show the record on request.]]</p>
 </section>
 
 <section>
-<h2>The approach</h2>
+<h2>Read from the chain, judged against its own history</h2>
 <p>Where a pool's reserves live in the pool account, Ruqora reads them from the chain itself, every watched pool in one batched request. That takes well under a second whether the watchlist holds ten tokens or ninety, which is what makes a fast loop affordable.</p>
 <p>Once a token has a history, it is judged against that history: how far the pool has fallen from its peak, how much left in the last minutes, whether buys arrive with no sells. A pool that has lost 40% of its peak liquidity is in trouble even while the absolute number still looks healthy. New launches have no history yet, so they are judged on different evidence: the creator's record on earlier launches, real inflow, and the structure of the launch itself.</p>
 <p>One live example shows why structure matters. A token from a creator with a strong record had 258 transactions in its creation slot, and its top ten holders owned 90% of the supply. Creator reputation alone would have ranked it highly. Ruqora scored it zero.[[n: Private: Ruqora engine documentation, “Launch forensics”, from a live run. Available on request.]]</p>
@@ -61,7 +61,7 @@
 </section>
 
 <section>
-<h2>Honest limits</h2>
+<h2>What it cannot catch</h2>
 <ul class="limits">
 <li>It is built to catch a drain while it happens. It does not predict a rug before it starts.</li>
 <li>Pools whose reserves live outside the pool account have no on-chain fast path. Ruqora says so and falls back to market data for those.</li>
@@ -71,6 +71,6 @@
 </section>
 
 <section>
-<h2>Operations</h2>
+<h2>Every server change ships with its own rollback</h2>
 <p>Ruqora runs as an always-on service. Every server change ships as a package with an install script, a verification script and a byte-for-byte rollback script, and is watched for a fixed period after install. Guests get a small free allowance of investigations, enforced on the server rather than in the browser.[[n: <a href="https://github.com/Moroccaned/ruqora-fintech-showcase">Ruqora case study</a>, “What the platform does” and “Architecture”.]]</p>
 </section>

@@ -513,3 +513,26 @@ def test_home_page_shows_product_screens_but_loads_only_text_first(dist):
     home = (out / "index.html").read_text(encoding="utf-8")
     imgs = re.findall(r"<img [^>]*>", home)
     assert len(imgs) >= 4 and all('loading="lazy"' in i for i in imgs)
+
+
+GENERIC_HEADINGS = {"The problem", "The approach", "The idea", "The architecture", "What it does", "What it is",
+                    "Overview", "Operations", "Features", "Results", "Background", "Introduction"}
+
+
+def test_case_study_headings_are_specific(dist):
+    """A case-study heading names something about that product, not a template slot like "The problem"."""
+    out, _ = dist
+    for slug in ("ruqora", "frachtio", "catalogferry", "french-ai-quality-lab", "eddyvora"):
+        doc = (out / "work" / slug / "index.html").read_text(encoding="utf-8")
+        heads = [re.sub(r"<[^>]+>", "", h).strip() for h in re.findall(r"<h2[^>]*>(.*?)</h2>", doc, re.S)]
+        assert heads, slug
+        assert not GENERIC_HEADINGS & set(heads), (slug, heads)
+
+
+def test_now_page_is_dated_with_the_launch(dist):
+    """The now page carries the launch date as a machine-readable date and links to the log of what changed since."""
+    out, _ = dist
+    doc = (out / "now" / "index.html").read_text(encoding="utf-8")
+    assert '<time datetime="2026-12-20">20 December 2026</time>' in doc
+    assert 'href="/log/"' in doc
+    assert "calmer interface" not in doc

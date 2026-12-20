@@ -2,6 +2,12 @@
  "entries": [
   {
    "date": "2026-12-20",
+   "slug": "headings-and-now",
+   "title": "Headings that say something, and a dated now page",
+   "body": "Case-study headings such as “The problem” and “What it does” now name the thing itself: the token called healthy just before its rug pull, the price list every wholesaler sends differently, the gender agreement four models got wrong. The text under them is unchanged. The <a href=\"/now/\">now page</a> gives the launch date, 20 December 2026, and says only what the case studies and product sites already show."
+  },
+  {
+   "date": "2026-12-20",
    "slug": "real-screens",
    "title": "Real screens instead of descriptions",
    "body": "The home page and case studies now show the products themselves: Ruqora's research desk with live data, Frachtio's demo company, CatalogFerry's repair step and the French AI Quality Lab's model comparison. Each screen was already public, and its caption says what is on it and where it comes from."
