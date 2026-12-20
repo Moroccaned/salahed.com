@@ -487,6 +487,33 @@ def page_404(cfg, css):
     return shell(cfg, head_html=h, body=body)
 
 
+# Old addresses that browsers or links may still hold. Each becomes a tiny page that sends the visitor on
+# without JavaScript (the CSP forbids scripts) and is never indexed. "/lander" is where GoDaddy's parking
+# page sent visitors before the site existed; a browser that cached that hop lands here and is sent home.
+REDIRECTS = {"/lander/": "/"}
+
+
+def page_redirect(cfg, to: str) -> str:
+    url = cfg["site"]["url"].rstrip("/") + to
+    return f"""<!doctype html>
+<html lang="{esc(cfg['site']['locale'])}">
+<head>
+<meta charset="utf-8">
+<title>{esc(cfg['site']['name'])}</title>
+<meta name="description" content="This address has moved. Continue to {esc(cfg['site']['domain'])}.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="{esc(url)}">
+<meta http-equiv="Content-Security-Policy" content="{CSP}">
+<meta http-equiv="refresh" content="0; url={esc(to)}">
+</head>
+<body>
+<h1>This address has moved.</h1>
+<p><a href="{esc(to)}">Continue to {esc(cfg['site']['domain'])}</a></p>
+</body>
+</html>
+"""
+
+
 # --------------------------------------------------------------------------- build
 
 def build(out: Path, *, release: bool = False, cfg: dict | None = None) -> dict:
@@ -557,6 +584,13 @@ def build(out: Path, *, release: bool = False, cfg: dict | None = None) -> dict:
         target = out / ("404.html" if path == "/404.html" else "index.html" if path == "/" else path.strip("/") + "/index.html")
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(final, encoding="utf-8", newline="\n")
+
+    for src, to in REDIRECTS.items():   # never in the sitemap, never indexed
+        target = out / src.strip("/") / "index.html"
+        if target.exists():
+            raise SystemExit(f"redirect {src} would overwrite a real page")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(page_redirect(cfg, to), encoding="utf-8", newline="\n")
 
     base = site["url"].rstrip("/")
     urls = "".join(

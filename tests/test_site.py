@@ -451,3 +451,13 @@ def test_live_check_passes_only_a_correct_deployment(monkeypatch):
     failed = {n for n, ok, _ in mod.run("salahed.com") if not ok}
     assert failed == {"apex A records are GitHub Pages", "http://apex redirects to https",
                       "https://www redirects to apex"}
+
+
+def test_old_parking_address_sends_visitors_home(dist):
+    """GoDaddy's parking page sent visitors to /lander; browsers that cached that hop must reach the site."""
+    out, _ = dist
+    doc = (out / "lander" / "index.html").read_text(encoding="utf-8")
+    assert '<meta http-equiv="refresh" content="0; url=/">' in doc
+    assert '<meta name="robots" content="noindex">' in doc and '<a href="/">' in doc
+    assert "<script" not in doc
+    assert "/lander" not in (out / "sitemap.xml").read_text(encoding="utf-8")
