@@ -1,0 +1,195 @@
+{
+ "_comment": "Only photographs Salah Eddine approved (from his own site salahsaaadouni.netlify.app, 2026-12-20). Re-encoded without metadata.",
+ "photos": [
+  {
+   "file": "light-keeper.jpg",
+   "title": "Light Keeper",
+   "alt": "Self-portrait composition: a young man in a red and black hoodie holds two glowing orbs of light in his hands against a black background.",
+   "caption": "Light Keeper · 2022",
+   "series": "compositions",
+   "width": 718,
+   "height": 900,
+   "featured": false
+  },
+  {
+   "file": "above-the-clouds.jpg",
+   "title": "Above the Clouds",
+   "alt": "Composition: a man in a black sweatshirt stands on a floating island of earth and rock above a sea of clouds at golden hour.",
+   "caption": "Above the Clouds · 2020",
+   "series": "compositions",
+   "width": 712,
+   "height": 900,
+   "featured": true
+  },
+  {
+   "file": "storm-mirrors.jpg",
+   "title": "Storm Mirrors",
+   "alt": "Black and white composition: a stormy sky with a stack of receding rectangular frames cutting into the clouds above a flat horizon.",
+   "caption": "Storm Mirrors · 2021",
+   "series": "compositions",
+   "width": 900,
+   "height": 900,
+   "featured": false
+  },
+  {
+   "file": "city-fragments.jpg",
+   "title": "City Fragments",
+   "alt": "Black and white composition of overlapping rectangular fragments of a misty forest skyline scattered on black.",
+   "caption": "City Fragments · 2021",
+   "series": "compositions",
+   "width": 900,
+   "height": 506,
+   "featured": false
+  },
+  {
+   "file": "story-in-the-forest.jpg",
+   "title": "The Story in the Forest",
+   "alt": "Composition: a man stands in front of a giant open book in a snowy winter forest.",
+   "caption": "The Story in the Forest · 2022",
+   "series": "compositions",
+   "width": 900,
+   "height": 528,
+   "featured": true
+  },
+  {
+   "file": "love-coffee.jpg",
+   "title": "Love Coffee",
+   "alt": "Composition: a tiny man in a blue top sits in a cup of black coffee on a worn saucer, on a dark wooden table.",
+   "caption": "Love Coffee · 2020",
+   "series": "compositions",
+   "width": 900,
+   "height": 600,
+   "featured": false
+  },
+  {
+   "file": "cloud-rider.jpg",
+   "title": "Cloud Rider",
+   "alt": "Composition: a man in a red plaid jacket and grey beanie sits on a white cloud in a bright blue sky.",
+   "caption": "Cloud Rider · 2020",
+   "series": "compositions",
+   "width": 900,
+   "height": 600,
+   "featured": true
+  },
+  {
+   "file": "rosettes.jpg",
+   "title": "Rosettes",
+   "alt": "Black and white triptych of paper rosette patterns in concentric circles on black.",
+   "caption": "Rosettes, triptych · 2021",
+   "series": "compositions",
+   "width": 900,
+   "height": 636,
+   "featured": false
+  },
+  {
+   "file": "witchcraft.jpg",
+   "title": "Witchcraft",
+   "alt": "Black and white Polaroid: an ornate lantern, candles and a closed book on a patterned cloth, dated 05 22.",
+   "caption": "Marrakech · May 2022",
+   "series": "polaroids",
+   "width": 692,
+   "height": 900,
+   "featured": false
+  },
+  {
+   "file": "forbidden-tree.jpg",
+   "title": "Forbidden Tree",
+   "alt": "Black and white Polaroid: a bare twisted tree above reeds, with a thin stream of water falling from a stone wall.",
+   "caption": "Morocco · April 2022",
+   "series": "polaroids",
+   "width": 669,
+   "height": 900,
+   "featured": false
+  },
+  {
+   "file": "the-birds.jpg",
+   "title": "The Birds",
+   "alt": "Polaroid: a dense flock of pigeons gathering on the ground of a paved square.",
+   "caption": "Morocco · February 2022",
+   "series": "polaroids",
+   "width": 564,
+   "height": 900,
+   "featured": false
+  },
+  {
+   "file": "tanneries-fes.jpg",
+   "title": "Tanneries, Fes",
+   "alt": "Polaroid: the round dye pits of the Fes tanneries seen from above, with laundry hanging on the buildings.",
+   "caption": "Fes · November 2022",
+   "series": "polaroids",
+   "width": 564,
+   "height": 900,
+   "featured": true
+  },
+  {
+   "file": "el-badi.jpg",
+   "title": "El Badi Palace",
+   "alt": "Polaroid: the sunlit ruined courtyard of El Badi Palace, with tiled floor and tall earthen walls.",
+   "caption": "Marrakech · March 2022",
+   "series": "polaroids",
+   "width": 822,
+   "height": 1100,
+   "featured": false
+  },
+  {
+   "file": "dark-door.jpg",
+   "title": "Dark Door",
+   "alt": "Polaroid: a dark blue corridor with a white arched doorway and a skylight above.",
+   "caption": "Marrakech · January 2022",
+   "series": "polaroids",
+   "width": 841,
+   "height": 1100,
+   "featured": true
+  },
+  {
+   "file": "dyers-souk.jpg",
+   "title": "Dyers' Souk",
+   "alt": "Polaroid: skeins of orange and blue dyed wool hanging over a narrow souk alley.",
+   "caption": "Marrakech · August 2022",
+   "series": "polaroids",
+   "width": 689,
+   "height": 1100,
+   "featured": false
+  },
+  {
+   "file": "horses.jpg",
+   "title": "Horses",
+   "alt": "Polaroid: two harnessed carriage horses standing side by side.",
+   "caption": "Marrakech · October 2022",
+   "series": "polaroids",
+   "width": 689,
+   "height": 1100,
+   "featured": false
+  },
+  {
+   "file": "the-load.jpg",
+   "title": "The Load",
+   "alt": "Polaroid: a cart piled high with woven baskets on a sunlit street.",
+   "caption": "Marrakech · September 2022",
+   "series": "polaroids",
+   "width": 689,
+   "height": 1100,
+   "featured": false
+  },
+  {
+   "file": "palace-on-the-water.jpg",
+   "title": "Palace on the Water",
+   "alt": "Polaroid: the Palace on the Water in Warsaw, reflected in the lake, framed by bare branches.",
+   "caption": "Warsaw · April 2023",
+   "series": "polaroids",
+   "width": 880,
+   "height": 1100,
+   "featured": true
+  },
+  {
+   "file": "sanctuary.jpg",
+   "title": "Sanctuary",
+   "alt": "Polaroid: a crucifix on a grey wall, dated 2024.",
+   "caption": "Warsaw · September 2024",
+   "series": "polaroids",
+   "width": 689,
+   "height": 1100,
+   "featured": false
+  }
+ ]
+}

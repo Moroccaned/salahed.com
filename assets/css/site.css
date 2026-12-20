@@ -370,3 +370,17 @@ main:focus { outline: none; }
 .frame { margin: 0; }
 .frame img { width: 100%; height: auto; display: block; }
 .frame figcaption { font-size: .85rem; color: var(--muted); margin-top: .5rem; }
+
+/* --------------------------------------------------------------- images, films */
+.frames { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); align-items: end; }
+.frames.wall { display: block; columns: 14rem 3; column-gap: 1.25rem; }
+.frames.wall .frame { break-inside: avoid; margin: 0 0 1.5rem; }
+.frame figcaption { font-family: "JetBrains Mono", monospace; font-size: .72rem; letter-spacing: .04em; }
+.frame figcaption span { color: var(--ink); margin-right: .5rem; text-transform: uppercase; }
+.frame img { background: #d9d5c9; }
+.films { list-style: none; margin: 2rem 0 0; padding: 0; }
+.films li { display: grid; gap: .3rem; padding: 1.4rem 0; border-top: 1px solid var(--rule); }
+.films h3 { font-size: 1.4rem; line-height: 1.25; }
+.films p { margin: .2rem 0 0; color: var(--ink-2); }
+.films .film-meta { font-family: "JetBrains Mono", monospace; font-size: .78rem; color: var(--muted); }
+@media (min-width: 40rem) { .films li { grid-template-columns: 8.5rem 1fr; column-gap: 1.5rem; } }

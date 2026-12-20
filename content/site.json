@@ -5,22 +5,25 @@
     "url": "https://salahed.com",
     "name": "Salah Eddine Saadouni",
     "wordmark": "salahed",
-    "title": "Salah Eddine Saadouni: I build things that have to be right",
-    "description": "Salah Eddine Saadouni is a software builder in Warsaw. This is his place for the products he makes (Ruqora, Frachtio, CatalogFerry, Eddyvora, the French AI Quality Lab), the notes behind them and the person making them.",
+    "title": "Salah Eddine Saadouni: filmmaker, visual artist, builder",
+    "description": "Salah Eddine Saadouni is a Moroccan filmmaker and visual artist in Warsaw. Short films, photographic compositions, Polaroids, and the software products he builds: Ruqora, Frachtio, CatalogFerry, Eddyvora.",
     "locale": "en",
     "updated": "2026-12-20"
   },
   "person": {
     "name": "Salah Eddine Saadouni",
-    "job_title": "Software builder",
+    "job_title": "Filmmaker and visual artist",
     "locality": "Warsaw",
     "country": "PL",
     "languages": [
       "Arabic",
       "French",
-      "English"
+      "English",
+      "Polish"
     ],
-    "same_as": []
+    "same_as": [
+      "https://www.imdb.com/name/nm12468107/"
+    ]
   },
   "contact": {
     "_email": "Leave email empty, or set email_confirmed to true only after a test message to it has arrived. An unconfirmed address is never published.",
@@ -37,14 +40,19 @@
         "label": "GitHub",
         "url": "https://github.com/Moroccaned",
         "note": "Code and case studies"
+      },
+      {
+        "label": "IMDb",
+        "url": "https://www.imdb.com/name/nm12468107/",
+        "note": "Filmography"
       }
     ]
   },
   "hero": {
-    "role": "Warsaw · Arabic, French, English",
-    "headline": "I build things <em>that have to be</em> right.",
-    "lede": "Software for traders, hauliers and shop owners, an AI that works for me while I sleep, and a lab that tests how well machines speak French. I make them in Warsaw, in three languages, one careful release at a time. This is where they live, together with the notes behind them and the person doing the building.",
-    "reading_note": "Four of these products are live or open source; one is private. Small numbered notes point to a public page where you can check a claim, or say it is a private record.",
+    "role": "Filmmaker · visual artist · builder · Warsaw",
+    "headline": "Filmmaker, visual artist, <em>builder.</em>",
+    "lede": "I'm a Moroccan filmmaker and visual artist based in Warsaw. I write and direct short films, make photographic compositions and Polaroid series, and build my own software products. Different tools, one habit: look closely, then make it hold.",
+    "reading_note": "The images on this site are mine. Software claims carry numbered notes: a public page you can check, or a note that the record is private.",
     "who": "Salah Eddine Saadouni"
   },
   "index": [
@@ -108,7 +116,7 @@
     }
   ],
   "background": {
-    "intro": "Three languages, one city, five products. The rest of this page is about the work; the person is easier to meet in conversation.",
+    "intro": "Born in Fez, based in Warsaw. I move between Arabic, French, English and Polish, and between the camera, Photoshop and a code editor.",
     "languages": [
       {
         "name": "Arabic",
@@ -121,11 +129,15 @@
       {
         "name": "English",
         "level": "fluent"
+      },
+      {
+        "name": "Polish",
+        "level": "professional"
       }
     ]
   },
   "engage": {
-    "intro": "I like good conversations about building things: a collaboration, a product idea, a problem worth solving, or just a curious question. LinkedIn is the fastest way to reach me.",
+    "intro": "I'd like to hear about films, collaborations, exhibitions, products or just a good idea. LinkedIn is the fastest way to reach me.",
     "intents": [
       {
         "id": "talk",
@@ -134,10 +146,10 @@
         "body": "You saw something here and want to talk about it."
       },
       {
-        "id": "collab",
-        "label": "Collaboration",
-        "subject": "Collaboration",
-        "body": "Building something together, or testing an idea before it is a product."
+        "id": "film",
+        "label": "Film and image",
+        "subject": "Film",
+        "body": "A collaboration, a shoot, a screening, an exhibition."
       },
       {
         "id": "products",
@@ -146,15 +158,43 @@
         "body": "Using Frachtio or CatalogFerry in your company, or connecting them to what you already run."
       },
       {
-        "id": "work",
-        "label": "Projects",
-        "subject": "Project",
-        "body": "Python tools, automation and data pipelines that have to be trustworthy."
+        "id": "build",
+        "label": "Building together",
+        "subject": "Collaboration",
+        "body": "A product idea, or a tool that has to be trustworthy."
       }
     ]
   },
   "colophon": {
     "tagline": "Built in Warsaw.",
-    "line": "Software, careful releases, and the occasional good question."
+    "line": "Films, images and software."
+  },
+  "films": {
+    "intro": "Trained at ESAV Marrakech, the École Supérieure des Arts Visuels, where I studied dramaturgy, screenwriting and cinematography. My work is about identity, memory and living between two worlds.",
+    "items": [
+      {
+        "year": "2024 –",
+        "title": "Mir'at al-Ruh (The Eternal Reflection)",
+        "role": "Writer · director",
+        "state": "In development",
+        "body": "A lyrical short about a young Moroccan man suspended between two countries and two versions of himself. The script (12 pages), storyboards and shot list are complete."
+      },
+      {
+        "year": "2022 – 23",
+        "title": "Super Peace Project",
+        "role": "Writer · director · storyboard artist",
+        "state": "Pre-production",
+        "body": "A short film with a finished screenplay, storyboards across multiple scenes and detailed shot lists."
+      },
+      {
+        "year": "2020",
+        "title": "Creepy Night",
+        "role": "Writer · director",
+        "state": "Completed",
+        "body": "My debut short film, written and directed in full.",
+        "url": "https://www.imdb.com/name/nm12468107/",
+        "link": "On IMDb"
+      }
+    ]
   }
 }

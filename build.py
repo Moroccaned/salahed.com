@@ -178,7 +178,7 @@ MARK = (
     "</svg>"
 )
 
-NAV = [("Work", "/#work"), ("Notebook", "/log/"), ("Now", "/now/"), ("Contact", "/#contact")]
+NAV = [("Frames", "/frames/"), ("Work", "/#work"), ("Notebook", "/log/"), ("Now", "/now/"), ("Contact", "/#contact")]
 CSP = ("default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; "
        "connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'")
 
@@ -249,7 +249,7 @@ def footer(cfg) -> str:
 <div class="wrap colophon-in">
 <div class="col-brand">{MARK}<p class="col-name">{esc(cfg['site']['name'])}</p><p>{esc(col['tagline'])}</p></div>
 <nav class="col-nav" aria-label="Footer"><ul role="list">
-<li><a href="/#work">Work</a></li><li><a href="/log/">Notebook</a></li><li><a href="/now/">Now</a></li><li><a href="/#contact">Contact</a></li>
+<li><a href="/frames/">Frames</a></li><li><a href="/#work">Software</a></li><li><a href="/log/">Notebook</a></li><li><a href="/now/">Now</a></li><li><a href="/#contact">Contact</a></li>
 </ul></nav>
 <ul class="col-links" role="list">{soc}</ul>
 <p class="col-fine">© {year} {esc(cfg['site']['name'])} · <a href="/credits/">Credits</a></p>
@@ -307,7 +307,7 @@ def page_home(cfg, css):
     also = ""
     work = f"""<section class="band" aria-labelledby="work-h" id="work">
 <div class="wrap grid">
-{label('Work', 'work-h')}
+{label('Software', 'work-h')}
 <div class="main wide">
 <div class="ledger-head" aria-hidden="true"><span>No.</span><span>Project</span><span>What it is</span><span>State</span></div>
 <ol class="ledger" role="list">
@@ -348,15 +348,31 @@ def page_home(cfg, css):
     photos = photo_items()
     frames = ""
     if photos:
-        figs = "".join(
-            f'<figure class="frame"><img src="/photos/{esc(ph["file"])}" alt="{esc(ph["alt"])}" loading="lazy" '
-            f'width="{int(ph["width"])}" height="{int(ph["height"])}">'
-            f'{"<figcaption>" + esc(ph["caption"]) + "</figcaption>" if ph.get("caption") else ""}</figure>'
-            for ph in photos)
+        feat = [ph for ph in photos if ph.get("featured")] or photos[:6]
+        figs = "".join(photo_fig(ph) for ph in feat)
         frames = f"""<section class="band" aria-labelledby="frames-h" id="frames">
 <div class="wrap grid">
 {label('Frames', 'frames-h')}
-<div class="main wide"><div class="frames">{figs}</div></div>
+<div class="main wide"><div class="frames">{figs}</div>
+<p><a class="link-arrow" href="/frames/">All {len(photos)} images <span aria-hidden="true">→</span></a></p></div>
+</div>
+</section>"""
+
+    fl = cfg.get("films")
+    films = ""
+    if fl:
+        rows = "".join(
+            f'<li><span class="row-no">{esc(f["year"])}</span><div><h3>{esc(f["title"])}</h3>'
+            f'<p class="film-meta">{esc(f["role"])} · {esc(f["state"])}</p><p>{esc(f["body"])}'
+            f'{(" <a href=" + chr(34) + esc(f["url"]) + chr(34) + ">" + esc(f["link"]) + " ↗</a>") if f.get("url") else ""}</p></div></li>'
+            for f in fl["items"])
+        films = f"""<section class="band" aria-labelledby="films-h" id="films">
+<div class="wrap grid">
+{label('Film', 'films-h')}
+<div class="main">
+<p class="statement">{notes(fl['intro'])}</p>
+<ol class="films" role="list">{rows}</ol>
+</div>
 </div>
 </section>"""
 
@@ -427,7 +443,7 @@ def page_home(cfg, css):
     return shell(
         cfg,
         head_html=head(cfg, title=site["title"], description=site["description"], path="/", css=css, jsonld=jsonld),
-        body=hero + work + frames + method + journal + background + contact, body_class="home",
+        body=hero + frames + films + work + method + journal + background + contact, body_class="home",
     )
 
 
@@ -518,6 +534,23 @@ def photo_items() -> list[dict]:
         if not (ROOT / "photos" / ph["file"]).is_file():
             raise SystemExit(f"content/photos.json lists a missing file: photos/{ph['file']}")
     return items
+
+
+def photo_fig(ph: dict) -> str:
+    cap = f'<figcaption><span>{esc(ph["title"])}</span> {esc(ph["caption"])}</figcaption>' if ph.get("caption") else ""
+    return (f'<figure class="frame"><img src="/photos/{esc(ph["file"])}" alt="{esc(ph["alt"])}" loading="lazy" '
+            f'width="{int(ph["width"])}" height="{int(ph["height"])}">{cap}</figure>')
+
+
+def frames_content(photos: list[dict]) -> str:
+    out = ""
+    for key, title, blurb in (
+            ("compositions", "Compositions", "Digital compositions in Photoshop: surreal, conceptual, built frame by frame."),
+            ("polaroids", "Polaroids", "An ongoing vintage Polaroid series, shot on location in Morocco and Poland since 2020.")):
+        items = [p for p in photos if p.get("series") == key]
+        if items:
+            out += f'<section><h2>{title}</h2><p>{blurb}</p><div class="frames wall">{"".join(photo_fig(p) for p in items)}</div></section>'
+    return out
 
 
 def log_entries() -> list[dict]:
@@ -615,6 +648,13 @@ def build(out: Path, *, release: bool = False, cfg: dict | None = None) -> dict:
              "updated": entries[0]["date"]}
     pages["/log/"] = (page_article(cfg, css, meta=lmeta, content=log_content(entries), path="/log/",
                                    modified=entries[0]["date"], current="/log/"), entries[0]["date"])
+    phs = photo_items()
+    if phs:
+        fm = {"title": "Frames", "kicker": "Frames · images by Salah Eddine Saadouni",
+              "headline": "Things I have <em>seen and made.</em>",
+              "description": "Photographic compositions and a Polaroid series by Salah Eddine Saadouni, made in Morocco and Poland. All images are his own.",
+              "updated": site["updated"]}
+        pages["/frames/"] = (page_article(cfg, css, meta=fm, content=frames_content(phs), path="/frames/", modified=site["updated"], current="/frames/"), site["updated"])
     pages["/404.html"] = (page_404(cfg, css), "")
 
     # page weight, measured on the final document: HTML + CSS + the fonts this page uses

@@ -266,7 +266,7 @@ def test_published_facts_match_the_public_record(dist):
         assert f'href="/work/{slug}/"' in home, slug
     ld = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', home, re.S).group(1))
     person = next(g for g in ld["@graph"] if g["@type"] == "Person")
-    assert person["knowsLanguage"] == ["Arabic", "French", "English"]
+    assert person["knowsLanguage"] == ["Arabic", "French", "English", "Polish"]
     assert "email" not in person or person["email"].startswith("mailto:")
 
 
@@ -276,6 +276,7 @@ def test_dates_come_from_content_not_git_or_the_clock(dist):
     cfg = _cfg()
     expected = {"https://salahed.com/": cfg["site"]["updated"],
                 "https://salahed.com/now/": b.read_page(ROOT / "content" / "now.html")[0]["updated"]}
+    expected["https://salahed.com/frames/"] = cfg["site"]["updated"]
     expected["https://salahed.com/credits/"] = b.read_page(ROOT / "content" / "credits.html")[0]["updated"]
     expected["https://salahed.com/log/"] = max(e["date"] for e in b.log_entries())
     for item in cfg["index"]:
