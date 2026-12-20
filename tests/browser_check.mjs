@@ -73,6 +73,19 @@ const OVERFLOW = width => ({
     .slice(0, 3).map(e => `${e.tagName.toLowerCase()}.${e.className} "${e.textContent.trim().slice(0, 20)}"`),
 });
 
+// Poll `read()` until `ok(value)` holds, waiting for a rendered frame between reads, for at most `timeout` ms.
+// Returns the last value read, so the caller still asserts on it (a timeout is a failure, never a skip).
+async function waitFor(page, read, ok, timeout = 3000) {
+  const deadline = Date.now() + timeout;
+  let v = await read();
+  while (!ok(v) && Date.now() < deadline) {
+    await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+    await page.waitForTimeout(25);
+    v = await read();
+  }
+  return v;
+}
+
 const srv = await serve();
 const base = `http://127.0.0.1:${srv.address().port}`;
 const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
@@ -147,15 +160,28 @@ try {
           check(!invisible.length, where, `focused but not visible/on screen: ${invisible.slice(0, 3).join(', ')}`);
 
           // phone: notes are collapsed, open on tap and on Space, close again
+          // Each step waits (bounded) for the real end state (checkbox state and rendered note body)
+          // instead of reading it at once: with touch emulation the click a tap synthesises can land a frame
+          // or more later, and a late close-click arriving after Space used to flip the note shut again.
           if (w < 500 && await page.locator('.sn-ref').count()) {
             const ref = page.locator('.sn-ref').first();
+            const toggle = page.locator('.sn-toggle').first();
             const body = page.locator('.sn-body').first();
-            const shown = () => body.evaluate(b => getComputedStyle(b).display !== 'none' && b.getBoundingClientRect().height > 0);
-            check(!(await shown()), where, 'note open before tap');
-            await ref.tap(); check(await shown(), where, 'note did not open on tap');
-            await ref.tap(); check(!(await shown()), where, 'note did not close on second tap');
-            await page.locator('.sn-toggle').first().focus(); await page.keyboard.press('Space');
-            check(await shown(), where, 'note did not open with keyboard');
+            const state = () => body.evaluate(b => {
+              const t = document.querySelector(`.sn-toggle[aria-controls="${b.id}"]`);
+              return { checked: !!t?.checked, shown: getComputedStyle(b).display !== 'none' && b.getBoundingClientRect().height > 0 };
+            });
+            const settled = async open => {
+              const s = await waitFor(page, state, s => s.checked === open && s.shown === open);
+              return s.checked === open && s.shown === open;
+            };
+            check(!(await state()).shown, where, 'note open before tap');
+            await ref.tap(); check(await settled(true), where, 'note did not open on tap');
+            await ref.tap(); check(await settled(false), where, 'note did not close on second tap');
+            await toggle.focus();
+            check(await toggle.evaluate(t => document.activeElement === t), where, 'note toggle did not take keyboard focus');
+            await page.keyboard.press('Space');
+            check(await settled(true), where, 'note did not open with keyboard');
             const nOverflow = await page.evaluate(OVERFLOW, w);
             check(nOverflow.by <= 0, where, `open note overflows by ${nOverflow.by}px (${nOverflow.culprits.join(', ')})`);
           }
