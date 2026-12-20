@@ -218,6 +218,7 @@ def head(cfg, *, title, description, path, css, og_type="website", jsonld=None, 
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
+<link rel="alternate" type="application/atom+xml" title="salahed.com log" href="/feed.xml">
 <link rel="preload" href="/assets/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{css}">
 {ld}</head>
@@ -254,6 +255,8 @@ def footer(cfg) -> str:
 </div>
 <ul class="col-links">
 <li><a href="/now/">Now</a></li>
+<li><a href="/log/">Log</a></li>
+<li><a href="/feed.xml">Feed</a></li>
 <li><a href="/#contact">Contact</a></li>
 {link_html}
 </ul>
@@ -514,6 +517,35 @@ def page_redirect(cfg, to: str) -> str:
 """
 
 
+
+def log_entries() -> list[dict]:
+    """content/log.json: dated, hand-written entries about the site and what ships on it."""
+    entries = json.loads(regular(CONTENT / "log.json").read_text(encoding="utf-8-sig"))["entries"]
+    for e in entries:
+        content_date(e.get("date"), "content/log.json entry")
+        if not (e.get("title") and e.get("body")):
+            raise SystemExit("content/log.json: every entry needs a title and a body")
+    return sorted(entries, key=lambda e: e["date"], reverse=True)
+
+
+def log_content(entries: list[dict]) -> str:
+    return "".join(
+        f'<section><h2>{esc(e["title"])}</h2><p class="updated"><time datetime="{e["date"]}">{e["date"]}</time></p>'
+        f'<p>{e["body"]}</p></section>' for e in entries)
+
+
+def atom_feed(cfg, entries: list[dict]) -> str:
+    base = cfg["site"]["url"].rstrip("/")
+    upd = entries[0]["date"] if entries else cfg["site"]["updated"]
+    items = "".join(
+        f'<entry><title>{esc(e["title"])}</title><id>{base}/log/#{esc(e["date"])}-{n}</id>'
+        f'<link href="{base}/log/"/><updated>{e["date"]}T00:00:00Z</updated>'
+        f'<summary>{esc(plain(e["body"]))}</summary></entry>' for n, e in enumerate(entries))
+    return (f'<?xml version="1.0" encoding="UTF-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom">'
+            f'<title>{esc(cfg["site"]["name"])}: log</title><id>{base}/feed.xml</id>'
+            f'<link rel="self" href="{base}/feed.xml"/><link href="{base}/log/"/>'
+            f'<updated>{upd}T00:00:00Z</updated><author><name>{esc(cfg["person"]["name"])}</name></author>{items}</feed>\n')
+
 # --------------------------------------------------------------------------- build
 
 def build(out: Path, *, release: bool = False, cfg: dict | None = None) -> dict:
@@ -565,6 +597,13 @@ def build(out: Path, *, release: bool = False, cfg: dict | None = None) -> dict:
     mod = content_date(meta.get("updated"), "content/now.html")
     pages["/now/"] = (page_article(cfg, css, meta=meta, content=content, path="/now/",
                                    modified=mod, current="/now/"), mod)
+    entries = log_entries()
+    lmeta = {"title": "Log", "kicker": "Log · what changed and why",
+             "headline": "The build <em>log.</em>",
+             "description": "Dated notes on what changes on salahed.com and the products behind it. Written by hand; every entry is something that happened. Also available as a feed.",
+             "updated": entries[0]["date"]}
+    pages["/log/"] = (page_article(cfg, css, meta=lmeta, content=log_content(entries), path="/log/",
+                                   modified=entries[0]["date"], current="/log/"), entries[0]["date"])
     pages["/404.html"] = (page_404(cfg, css), "")
 
     # page weight, measured on the final document: HTML + CSS + the fonts this page uses
@@ -599,6 +638,7 @@ def build(out: Path, *, release: bool = False, cfg: dict | None = None) -> dict:
     (out / "sitemap.xml").write_text(
         f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n',
         encoding="utf-8", newline="\n")
+    (out / "feed.xml").write_text(atom_feed(cfg, entries), encoding="utf-8", newline="\n")
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {base}/sitemap.xml\n", encoding="utf-8", newline="\n")
     (out / "CNAME").write_text(site["domain"] + "\n", encoding="utf-8", newline="\n")
     (out / ".nojekyll").write_text("", encoding="utf-8", newline="\n")

@@ -61,7 +61,7 @@ def _pages(out):
 def test_builds_every_page(dist):
     out, report = dist
     for p in ("index.html", "work/ruqora/index.html", "work/frachtio/index.html", "work/catalogferry/index.html",
-              "work/french-ai-quality-lab/index.html", "work/eddyvora/index.html", "now/index.html", "404.html"):
+              "work/french-ai-quality-lab/index.html", "work/eddyvora/index.html", "now/index.html", "log/index.html", "feed.xml", "404.html"):
         assert (out / p).is_file(), p
     for f in ("robots.txt", "sitemap.xml", "CNAME", "og.png", "favicon.svg", "apple-touch-icon.png",
               "site.webmanifest"):
@@ -276,6 +276,7 @@ def test_dates_come_from_content_not_git_or_the_clock(dist):
     cfg = _cfg()
     expected = {"https://salahed.com/": cfg["site"]["updated"],
                 "https://salahed.com/now/": b.read_page(ROOT / "content" / "now.html")[0]["updated"]}
+    expected["https://salahed.com/log/"] = max(e["date"] for e in b.log_entries())
     for item in cfg["index"]:
         meta, _ = b.read_page(ROOT / "content" / "work" / f"{item['slug']}.html")
         expected[f"https://salahed.com/work/{item['slug']}/"] = meta["updated"]
@@ -461,3 +462,11 @@ def test_old_parking_address_sends_visitors_home(dist):
     assert '<meta name="robots" content="noindex">' in doc and '<a href="/">' in doc
     assert "<script" not in doc
     assert "/lander" not in (out / "sitemap.xml").read_text(encoding="utf-8")
+def test_log_page_and_feed_are_built_from_log_json(dist):
+    import xml.etree.ElementTree as ET
+    out, _ = dist
+    n = len(_load_build().log_entries())
+    feed = ET.fromstring((out / "feed.xml").read_text(encoding="utf-8"))
+    assert len(feed.findall("{http://www.w3.org/2005/Atom}entry")) == n
+    assert (out / "log" / "index.html").read_text(encoding="utf-8").count("<section") >= n
+    assert 'rel="alternate" type="application/atom+xml"' in (out / "index.html").read_text(encoding="utf-8")

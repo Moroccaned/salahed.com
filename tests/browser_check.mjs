@@ -34,7 +34,7 @@ function serve() {
   return new Promise(r => srv.listen(0, '127.0.0.1', () => r(srv)));
 }
 
-const PAGES = [['/', 200], ['/work/ruqora/', 200], ['/work/frachtio/', 200], ['/work/catalogferry/', 200], ['/work/french-ai-quality-lab/', 200], ['/work/eddyvora/', 200], ['/now/', 200], ['/no-such-page/', 404]];
+const PAGES = [['/', 200], ['/work/ruqora/', 200], ['/work/frachtio/', 200], ['/work/catalogferry/', 200], ['/work/french-ai-quality-lab/', 200], ['/work/eddyvora/', 200], ['/now/', 200], ['/log/', 200], ['/no-such-page/', 404]];
 const VIEWPORTS = { phone: [360, 740], tablet: [768, 1024], laptop: [1280, 800], desktop: [1920, 1080] };
 const failures = [];
 const summary = { checks: 0, pages: {}, perf: null };

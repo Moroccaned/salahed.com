@@ -1,0 +1,19 @@
+{
+ "entries": [
+  {
+   "date": "2026-12-20",
+   "title": "Site published on salahed.com",
+   "body": "The site went live on GitHub Pages at salahed.com, with five case studies and a <a href=\"/now/\">now page</a>. It is plain HTML and CSS with no JavaScript, cookies or analytics."
+  },
+  {
+   "date": "2026-12-20",
+   "title": "Independent review, and what it changed",
+   "body": "A review of the live site found three problems: time in support was overstated, measurements on the Ruqora page had no public evidence, and two pages disagreed about who approves production changes. The fixes were committed the same day."
+  },
+  {
+   "date": "2026-12-20",
+   "title": "This log and a feed",
+   "body": "Added this log, an Atom feed at <a href=\"/feed.xml\">/feed.xml</a>, and a daily automated check that salahed.com is reachable over HTTPS with the right certificate and redirects."
+  }
+ ]
+}
