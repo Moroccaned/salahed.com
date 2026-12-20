@@ -38,6 +38,9 @@ ALLOW = (
     "content/site.json",
     "content/now.html",
     "content/log.json",
+    "content/credits.html",
+    "content/photos.json",
+    "photos/*.jpg", "photos/*.jpeg", "photos/*.webp", "photos/*.png",
     ".github/workflows/monitor.yml",
     "EMAIL.md",
     # the same public files build.py publishes (PUBLISH_FONTS, PUBLISH_STATIC, site.css), named

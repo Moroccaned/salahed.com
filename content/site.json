@@ -1,45 +1,52 @@
 {
   "_comment": "Everything public on salahed.com that is not a long-form page lives here. Edit, run `python build.py`, and push. [[n: ...]] in any text field becomes a numbered margin note. Write only what you can source: every fact here comes from a public page Salah Eddine controls (GitHub profile and case studies, the product sites).",
-
   "site": {
     "domain": "salahed.com",
     "url": "https://salahed.com",
     "name": "Salah Eddine Saadouni",
     "wordmark": "salahed",
-    "title": "Salah Eddine Saadouni: independent software, built to be checked",
-    "description": "Salah Eddine Saadouni builds and runs his own software from Warsaw: Ruqora, Frachtio, CatalogFerry, Eddyvora and the French AI Quality Lab, after working in IT support and service management from 2019 to 2024.",
+    "title": "Salah Eddine Saadouni: I build things that have to be right",
+    "description": "Salah Eddine Saadouni is a software builder in Warsaw. This is his place for the products he makes (Ruqora, Frachtio, CatalogFerry, Eddyvora, the French AI Quality Lab), the notes behind them and the person making them.",
     "locale": "en",
     "updated": "2026-12-20"
   },
-
   "person": {
     "name": "Salah Eddine Saadouni",
-    "job_title": "Independent software developer",
+    "job_title": "Software builder",
     "locality": "Warsaw",
     "country": "PL",
-    "languages": ["Arabic", "French", "English"],
+    "languages": [
+      "Arabic",
+      "French",
+      "English"
+    ],
     "same_as": []
   },
-
   "contact": {
     "_email": "Leave email empty, or set email_confirmed to true only after a test message to it has arrived. An unconfirmed address is never published.",
     "email": "",
     "email_confirmed": false,
     "primary": "LinkedIn",
     "links": [
-      { "label": "LinkedIn", "url": "https://www.linkedin.com/in/salah-eddine-saadouni-598376181/", "note": "Message me" },
-      { "label": "GitHub", "url": "https://github.com/Moroccaned", "note": "Code and case studies" }
+      {
+        "label": "LinkedIn",
+        "url": "https://www.linkedin.com/in/salah-eddine-saadouni-598376181/",
+        "note": "Message me"
+      },
+      {
+        "label": "GitHub",
+        "url": "https://github.com/Moroccaned",
+        "note": "Code and case studies"
+      }
     ]
   },
-
   "hero": {
-    "who": "Salah Eddine Saadouni",
-    "role": "Independent software · Warsaw",
-    "headline": "Software that <em>has to be</em> right.",
-    "lede": "I build and run my own products: a market-data platform, transport management software, a price-list tool on the Microsoft Store, and the AI system that helps me build them. From 2019 to 2024 I worked in customer support and IT service management, where the job is finding out whether things really do what they claim. I still work that way.",
-    "reading_note": "Four of these products are live or open source; one is private. Numbered notes say where each claim comes from: a public link you can check, or a private record I can show you on request."
+    "role": "Warsaw · Arabic, French, English",
+    "headline": "I build things <em>that have to be</em> right.",
+    "lede": "Software for traders, hauliers and shop owners, an AI that works for me while I sleep, and a lab that tests how well machines speak French. I make them in Warsaw, in three languages, one careful release at a time. This is where they live, together with the notes behind them and the person doing the building.",
+    "reading_note": "Four of these products are live or open source; one is private. Small numbered notes point to a public page where you can check a claim, or say it is a private record.",
+    "who": "Salah Eddine Saadouni"
   },
-
   "index": [
     {
       "no": "01",
@@ -82,11 +89,10 @@
       "state": "Private · in daily use"
     }
   ],
-
   "principles": [
     {
-      "title": "Reproduce it before you fix it.",
-      "body": "The habit comes from support: reproduce the problem, collect evidence, find the real cause, fix it without side effects, and explain the result to the person affected. Ruqora's public case studies are written in exactly that structure: report, triage, investigation, root cause, resolution, communication.[[n: <a href=\"https://github.com/Moroccaned/ruqora-fintech-showcase\">Ruqora case study</a> on GitHub, “Support investigations”.]]"
+      "title": "See it happen before you fix it.",
+      "body": "Before changing anything I want to see the problem happen, collect the evidence and find the real cause. Ruqora's public case studies are written that way: report, triage, investigation, root cause, resolution, and a clear explanation for the person affected.[[n: <a href=\"https://github.com/Moroccaned/ruqora-fintech-showcase\">Ruqora case study</a> on GitHub, “Support investigations”.]]"
     },
     {
       "title": "Evidence before “done”.",
@@ -101,35 +107,54 @@
       "body": "Ruqora, Frachtio and Eddyvora each release as versioned packages with a way back to the previous version. Ruqora's server changes are also watched for a fixed period after install."
     }
   ],
-
   "background": {
-    "intro": "From 2019 to 2024 I worked in customer support and IT service management in Warsaw, in French and English. Since 2026 I build and run my own software.",
-    "roles": [
-      { "years": "2026 –", "role": "Python developer, own products and freelance", "org": "Self-employed, Warsaw" },
-      { "years": "2023 – 2024", "role": "IT support agent, bilingual client operations (French / English)", "org": "Diebold Nixdorf", "detail": "Technical support for banking and retail clients. Cases in ServiceNow and Oracle E-Business Suite, within SLA." },
-      { "years": "2021 – 2022", "role": "IT service management specialist", "org": "Majorel", "detail": "Incident coordination in Jira and ITSM tools. Multilingual escalations by phone, email and chat." },
-      { "years": "2019 – 2021", "role": "Customer support and pre-sales specialist", "org": "Webhelp", "detail": "Customer requests within quality and productivity targets. Inbound pre-sales enquiries." }
-    ],
+    "intro": "Three languages, one city, five products. The rest of this page is about the work; the person is easier to meet in conversation.",
     "languages": [
-      { "name": "Arabic", "level": "native" },
-      { "name": "French", "level": "C1" },
-      { "name": "English", "level": "C1" }
-    ],
-    "skills": "Python, FastAPI, SQLite, JavaScript and TypeScript, React, Linux, Docker, Cloudflare · pytest, Playwright, test design, regression · ServiceNow, Jira, incident and SLA work · evaluating LLM output."
-  },
-
-  "engage": {
-    "intro": "I'm open to the following. LinkedIn is the fastest way to reach me.",
-    "intents": [
-      { "id": "role", "label": "Roles", "subject": "Role", "body": "QA, support engineering, automation or AI-quality roles where French and English both matter. Warsaw or remote." },
-      { "id": "freelance", "label": "Freelance", "subject": "Freelance", "body": "Python tools, test automation and data pipelines that have to be trustworthy." },
-      { "id": "products", "label": "Products", "subject": "Products", "body": "Using Frachtio or CatalogFerry in your company, or connecting them to what you already run." },
-      { "id": "partnership", "label": "Partnerships", "subject": "Partnership", "body": "Building something together, or an early conversation about where one of these products could go." }
+      {
+        "name": "Arabic",
+        "level": "native"
+      },
+      {
+        "name": "French",
+        "level": "fluent"
+      },
+      {
+        "name": "English",
+        "level": "fluent"
+      }
     ]
   },
-
+  "engage": {
+    "intro": "I like good conversations about building things: a collaboration, a product idea, a problem worth solving, or just a curious question. LinkedIn is the fastest way to reach me.",
+    "intents": [
+      {
+        "id": "talk",
+        "label": "A conversation",
+        "subject": "Hello",
+        "body": "You saw something here and want to talk about it."
+      },
+      {
+        "id": "collab",
+        "label": "Collaboration",
+        "subject": "Collaboration",
+        "body": "Building something together, or testing an idea before it is a product."
+      },
+      {
+        "id": "products",
+        "label": "The products",
+        "subject": "Products",
+        "body": "Using Frachtio or CatalogFerry in your company, or connecting them to what you already run."
+      },
+      {
+        "id": "work",
+        "label": "Projects",
+        "subject": "Project",
+        "body": "Python tools, automation and data pipelines that have to be trustworthy."
+      }
+    ]
+  },
   "colophon": {
-    "made_with": "Built with Eddyvora, my supervised AI engineering system, and Claude, from public records of my work. Static HTML and CSS, no JavaScript.",
-    "type": "Set in Newsreader and JetBrains Mono (SIL Open Font License)."
+    "tagline": "Built in Warsaw.",
+    "line": "Software, careful releases, and the occasional good question."
   }
 }

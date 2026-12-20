@@ -178,7 +178,7 @@ MARK = (
     "</svg>"
 )
 
-NAV = [("Work", "/#work"), ("About", "/#background"), ("Now", "/now/"), ("Contact", "/#contact")]
+NAV = [("Work", "/#work"), ("Notebook", "/log/"), ("Now", "/now/"), ("Contact", "/#contact")]
 CSP = ("default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; "
        "connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'")
 
@@ -244,22 +244,15 @@ def footer(cfg) -> str:
     col = cfg["colophon"]
     year = _dt.datetime.now(UTC).year
     links = contact_links(cfg)
-    link_html = "".join(f'<li><a href="{esc(l["url"])}" rel="me">{esc(l["label"])}</a></li>' for l in links)
+    soc = "".join(f'<li><a href="{esc(l["url"])}" rel="me">{esc(l["label"])} <span aria-hidden="true">↗</span></a></li>' for l in links)
     return f"""<footer class="colophon">
 <div class="wrap colophon-in">
-<div class="col-brand">{MARK}<p>© {year} {esc(cfg['site']['name'])}</p></div>
-<div class="col-text">
-<p>{col['made_with']}</p>
-<p>{col['type']}</p>
-<p class="weight">%%WEIGHT%%</p>
-</div>
-<ul class="col-links">
-<li><a href="/now/">Now</a></li>
-<li><a href="/log/">Log</a></li>
-<li><a href="/feed.xml">Feed</a></li>
-<li><a href="/#contact">Contact</a></li>
-{link_html}
-</ul>
+<div class="col-brand">{MARK}<p class="col-name">{esc(cfg['site']['name'])}</p><p>{esc(col['tagline'])}</p></div>
+<nav class="col-nav" aria-label="Footer"><ul role="list">
+<li><a href="/#work">Work</a></li><li><a href="/log/">Notebook</a></li><li><a href="/now/">Now</a></li><li><a href="/#contact">Contact</a></li>
+</ul></nav>
+<ul class="col-links" role="list">{soc}</ul>
+<p class="col-fine">© {year} {esc(cfg['site']['name'])} · <a href="/credits/">Credits</a></p>
 </div>
 </footer>
 """
@@ -338,22 +331,42 @@ def page_home(cfg, css):
 </section>"""
 
     bg = cfg["background"]
-    roles = "".join(
-        f"""<li><span class="cv-years">{esc(r['years'])}</span><div class="cv-what"><h3>{esc(r['role'])}</h3>
-<p class="cv-org">{esc(r['org'])}</p>{f'<p class="cv-detail">{esc(r["detail"])}</p>' if r.get('detail') else ''}</div></li>"""
-        for r in bg.get("roles", []))
     langs = ""
     if bg.get("languages"):
         langs = ('<dl class="langs">' + "".join(
             f'<div><dt>{esc(l["name"])}</dt><dd>{esc(l["level"])}</dd></div>' for l in bg["languages"]) + "</dl>")
-    skills = f'<p class="skills"><span class="skills-k">Tools</span> {esc(bg["skills"])}</p>' if bg.get("skills") else ""
     background = f"""<section class="band" aria-labelledby="bg-h" id="background">
 <div class="wrap grid">
-{label('Background', 'bg-h')}
+{label('The person', 'bg-h')}
 <div class="main">
 <p class="statement">{notes(bg['intro'])}</p>
-<ol class="cv" role="list">{roles}</ol>
-{langs}{skills}
+{langs}
+</div>
+</div>
+</section>"""
+
+    photos = photo_items()
+    frames = ""
+    if photos:
+        figs = "".join(
+            f'<figure class="frame"><img src="/photos/{esc(ph["file"])}" alt="{esc(ph["alt"])}" loading="lazy" '
+            f'width="{int(ph["width"])}" height="{int(ph["height"])}">'
+            f'{"<figcaption>" + esc(ph["caption"]) + "</figcaption>" if ph.get("caption") else ""}</figure>'
+            for ph in photos)
+        frames = f"""<section class="band" aria-labelledby="frames-h" id="frames">
+<div class="wrap grid">
+{label('Frames', 'frames-h')}
+<div class="main wide"><div class="frames">{figs}</div></div>
+</div>
+</section>"""
+
+    ents = log_entries()[:3]
+    journal = f"""<section class="band" aria-labelledby="nb-h" id="notebook">
+<div class="wrap grid">
+{label('Notebook', 'nb-h')}
+<div class="main">
+<ol class="nb" role="list">{''.join(f'<li><time datetime="{e["date"]}">{e["date"]}</time><div><h3>{esc(e["title"])}</h3><p>{e["body"]}</p></div></li>' for e in ents)}</ol>
+<p><a class="link-arrow" href="/log/">All notes <span aria-hidden="true">→</span></a></p>
 </div>
 </div>
 </section>"""
@@ -407,15 +420,14 @@ def page_home(cfg, css):
              **({"address": {"@type": "PostalAddress", "addressLocality": person["locality"],
                              "addressCountry": person.get("country", "")}} if person.get("locality") else {}),
              **({"knowsLanguage": person["languages"]} if person.get("languages") else {}),
-             "knowsAbout": ["Software testing", "Quality assurance", "IT service management", "Python",
-                            "AI evaluation", "Automation"],
+             "knowsAbout": ["Software engineering", "Python", "AI evaluation", "Automation", "Logistics software"],
              **({"sameAs": same} if same else {})},
         ],
     }
     return shell(
         cfg,
         head_html=head(cfg, title=site["title"], description=site["description"], path="/", css=css, jsonld=jsonld),
-        body=hero + work + method + background + contact, body_class="home",
+        body=hero + work + frames + method + journal + background + contact, body_class="home",
     )
 
 
@@ -491,6 +503,23 @@ def page_404(cfg, css):
 
 
 
+def photo_items() -> list[dict]:
+    """content/photos.json lists only photographs the owner approved. Nothing is published that is not listed."""
+    f = CONTENT / "photos.json"
+    if not f.exists():
+        return []
+    items = json.loads(regular(f).read_text(encoding="utf-8-sig")).get("photos", [])
+    for ph in items:
+        for k in ("file", "alt", "width", "height"):
+            if not ph.get(k):
+                raise SystemExit(f"content/photos.json: every photo needs {k}")
+        if not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,60}\.(jpg|jpeg|webp|png)", ph["file"]):
+            raise SystemExit(f"content/photos.json: unsafe file name {ph['file']!r}")
+        if not (ROOT / "photos" / ph["file"]).is_file():
+            raise SystemExit(f"content/photos.json lists a missing file: photos/{ph['file']}")
+    return items
+
+
 def log_entries() -> list[dict]:
     """content/log.json: dated, hand-written entries about the site and what ships on it."""
     entries = json.loads(regular(CONTENT / "log.json").read_text(encoding="utf-8-sig"))["entries"]
@@ -553,6 +582,12 @@ def build(out: Path, *, release: bool = False, cfg: dict | None = None) -> dict:
     for f in static:
         shutil.copyfile(f, out / f.name, follow_symlinks=False)
 
+    ph = photo_items()
+    if ph:
+        (out / "photos").mkdir()
+        for item in ph:
+            shutil.copyfile(regular(ROOT / "photos" / item["file"]), out / "photos" / item["file"], follow_symlinks=False)
+
     pages: dict[str, tuple[str, str]] = {}   # path -> (html, lastmod)
     pages["/"] = (page_home(cfg, css), content_date(site.get("updated"), "content/site.json site"))
 
@@ -571,9 +606,12 @@ def build(out: Path, *, release: bool = False, cfg: dict | None = None) -> dict:
     pages["/now/"] = (page_article(cfg, css, meta=meta, content=content, path="/now/",
                                    modified=mod, current="/now/"), mod)
     entries = log_entries()
-    lmeta = {"title": "Log", "kicker": "Log · what changed and why",
-             "headline": "The build <em>log.</em>",
-             "description": "Dated notes on what changes on salahed.com and the products behind it. Written by hand; every entry is something that happened. Also available as a feed.",
+    cmeta, ccontent = read_page(CONTENT / "credits.html")
+    cmod = content_date(cmeta.get("updated"), "content/credits.html")
+    pages["/credits/"] = (page_article(cfg, css, meta=cmeta, content=ccontent, path="/credits/", modified=cmod), cmod)
+    lmeta = {"title": "Notebook", "kicker": "Notebook",
+             "headline": "Notes from <em>the bench.</em>",
+             "description": "Dated notes on what I am making and learning. Written by hand; every entry is something that happened. Also available as a feed.",
              "updated": entries[0]["date"]}
     pages["/log/"] = (page_article(cfg, css, meta=lmeta, content=log_content(entries), path="/log/",
                                    modified=entries[0]["date"], current="/log/"), entries[0]["date"])
@@ -584,15 +622,9 @@ def build(out: Path, *, release: bool = False, cfg: dict | None = None) -> dict:
     fonts = {f.name: f.stat().st_size for f in (out / "assets" / "fonts").glob("*.woff2")}
     report = {}
     for path, (doc, _) in pages.items():
-        used = [n for n in fonts if "italic" not in n or "<em" in doc]
-        font_b = sum(fonts[n] for n in used)
         final = doc
-        for _ in range(3):  # converge: the number is part of the page it measures
-            own = len(final.encode("utf-8")) + css_b
-            token = (f"This page is {kb(own)} of HTML and CSS, plus {kb(font_b)} of fonts that stay cached. "
-                     f"No cookies, analytics or third-party requests.")
-            final = doc.replace("%%WEIGHT%%", token)
-        report[path] = len(final.encode("utf-8")) + css_b
+        own = len(final.encode("utf-8")) + css_b
+        report[path] = own
         target = out / ("404.html" if path == "/404.html" else "index.html" if path == "/" else path.strip("/") + "/index.html")
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(final, encoding="utf-8", newline="\n")

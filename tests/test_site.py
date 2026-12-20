@@ -276,6 +276,7 @@ def test_dates_come_from_content_not_git_or_the_clock(dist):
     cfg = _cfg()
     expected = {"https://salahed.com/": cfg["site"]["updated"],
                 "https://salahed.com/now/": b.read_page(ROOT / "content" / "now.html")[0]["updated"]}
+    expected["https://salahed.com/credits/"] = b.read_page(ROOT / "content" / "credits.html")[0]["updated"]
     expected["https://salahed.com/log/"] = max(e["date"] for e in b.log_entries())
     for item in cfg["index"]:
         meta, _ = b.read_page(ROOT / "content" / "work" / f"{item['slug']}.html")
@@ -462,3 +463,23 @@ def test_log_page_and_feed_are_built_from_log_json(dist):
     assert len(feed.findall("{http://www.w3.org/2005/Atom}entry")) == n
     assert (out / "log" / "index.html").read_text(encoding="utf-8").count("<section") >= n
     assert 'rel="alternate" type="application/atom+xml"' in (out / "index.html").read_text(encoding="utf-8")
+
+
+def test_no_resume_or_technical_footer_content_is_published(dist):
+    out, _ = dist
+    banned = ["Diebold", "Majorel", "Webhelp", "ServiceNow", "Jira", "IT support", "customer support",
+              "service management", "2019", "Built with Eddyvora", "SIL Open", "fonts that stay cached", "No cookies, analytics"]
+    for f in out.rglob("*.html"):
+        if f.parent.name == "credits":
+            continue
+        doc = f.read_text(encoding="utf-8")
+        for w in banned:
+            assert w not in doc, (f.relative_to(out), w)
+
+
+def test_photos_are_published_only_when_listed_and_present(tmp_path, monkeypatch):
+    b = _load_build()
+    monkeypatch.setattr(b, "photo_items", lambda: [])
+    out = tmp_path / "d"
+    b.build(out)
+    assert not (out / "photos").exists() and 'id="frames"' not in (out / "index.html").read_text(encoding="utf-8")

@@ -341,3 +341,32 @@ main:focus { outline: none; }
 .art-sec th { font-family: var(--mono); font-size: .72rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .art-sec td.num { font-family: var(--mono); font-size: .85rem; white-space: nowrap; }
 .tablewrap { overflow-x: auto; }
+
+/* --------------------------------------------------------------- footer (personal) */
+.colophon { padding-block: 4rem 3rem; }
+.colophon-in { gap: 2.5rem; }
+.col-brand { flex-wrap: wrap; row-gap: .4rem; }
+.col-brand .mark { height: 2.2rem; }
+.col-name { font-family: var(--serif, "Newsreader", Georgia, serif); font-size: 1.6rem; color: var(--ink); letter-spacing: -.01em; flex-basis: 100%; margin: .5rem 0 0 !important; }
+.col-nav ul, .col-links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; }
+.col-nav a { text-decoration: none; color: var(--ink-2); display: inline-block; padding: .4rem 0; }
+.col-nav a:hover, .col-links a:hover { color: var(--signal); }
+.col-fine { margin: 0; font-size: .82rem; }
+.col-fine a { color: inherit; }
+@media (min-width: 56rem) {
+  .colophon-in { grid-template-columns: 2fr 1fr 1fr; align-items: start; }
+  .col-nav ul, .col-links { flex-direction: column; align-items: flex-start; }
+  .col-links { align-items: flex-start; }
+  .col-fine { grid-column: 1 / -1; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
+}
+/* --------------------------------------------------------------- notebook, frames */
+.nb { list-style: none; margin: 0 0 1.5rem; padding: 0; }
+.nb li { display: grid; gap: .35rem; padding: 1.4rem 0; border-top: 1px solid var(--rule); }
+.nb time { font-family: "JetBrains Mono", monospace; font-size: .8rem; color: var(--signal); }
+.nb h3 { font-size: 1.3rem; line-height: 1.25; margin-bottom: .4rem; }
+.nb p { margin: 0; color: var(--ink-2); }
+@media (min-width: 40rem) { .nb li { grid-template-columns: 8.5rem 1fr; column-gap: 1.5rem; } }
+.frames { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+.frame { margin: 0; }
+.frame img { width: 100%; height: auto; display: block; }
+.frame figcaption { font-size: .85rem; color: var(--muted); margin-top: .5rem; }
