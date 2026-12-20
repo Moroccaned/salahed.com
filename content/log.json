@@ -2,33 +2,21 @@
  "entries": [
   {
    "date": "2026-12-20",
-   "slug": "headings-and-now",
-   "title": "Headings that say something, and a dated now page",
-   "body": "Case-study headings such as “The problem” and “What it does” now name the thing itself: the token called healthy just before its rug pull, the price list every wholesaler sends differently, the gender agreement four models got wrong. The text under them is unchanged. The <a href=\"/now/\">now page</a> gives the launch date, 20 December 2026, and says only what the case studies and product sites already show."
+   "slug": "films-photographs-software",
+   "title": "Films, photographs and software, in one place",
+   "body": "The site now opens with my Polaroids and compositions, gives <em>Mir'at al-Ruh</em> its own title card, and keeps the software for after. Every photograph is my own, and none of them is cropped."
   },
   {
    "date": "2026-12-20",
-   "slug": "real-screens",
-   "title": "Real screens instead of descriptions",
-   "body": "The home page and case studies now show the products themselves: Ruqora's research desk with live data, Frachtio's demo company, CatalogFerry's repair step and the French AI Quality Lab's model comparison. Each screen was already public, and its caption says what is on it and where it comes from."
+   "slug": "more-mine",
+   "title": "The site becomes more mine",
+   "body": "I added <a href=\"/frames/\">Images</a>: eight photographic compositions and eleven Polaroids, with the film work I want people to see."
   },
   {
    "date": "2026-12-20",
-   "title": "Site published on salahed.com",
-   "body": "The site went live on GitHub Pages at salahed.com, with five case studies and a <a href=\"/now/\">now page</a>. It is plain HTML and CSS with no JavaScript, cookies or analytics.",
-   "slug": "site-published"
-  },
-  {
-   "date": "2026-12-20",
-   "title": "Independent review, and what it changed",
-   "body": "A review of the live site found three problems: time in support was overstated, measurements on the Ruqora page had no public evidence, and two pages disagreed about who approves production changes. The fixes were committed the same day.",
-   "slug": "independent-review"
-  },
-  {
-   "date": "2026-12-20",
-   "title": "This log and a feed",
-   "body": "Added this log, an Atom feed at <a href=\"/feed.xml\">/feed.xml</a>, and a daily automated check that salahed.com is reachable over HTTPS with the right certificate and redirects.",
-   "slug": "log-and-feed"
+   "slug": "site-published",
+   "title": "salahed.com goes live",
+   "body": "The first version went live, with my software projects and a <a href=\"/now/\">now page</a>."
   }
  ]
 }

@@ -5,22 +5,25 @@
     "url": "https://salahed.com",
     "name": "Salah Eddine Saadouni",
     "wordmark": "salahed",
-    "title": "Salah Eddine Saadouni: independent software, built to be checked",
-    "description": "Salah Eddine Saadouni builds and runs his own software from Warsaw: Ruqora, Frachtio, CatalogFerry, Eddyvora and the French AI Quality Lab, after working in IT support and service management from 2019 to 2024.",
+    "title": "Salah Eddine Saadouni: films, photographs and software",
+    "description": "Salah Eddine Saadouni is a Moroccan filmmaker and visual artist in Warsaw: short films, Polaroids, photographic compositions, and the software products he builds.",
     "locale": "en",
     "updated": "2026-12-20"
   },
   "person": {
     "name": "Salah Eddine Saadouni",
-    "job_title": "Independent software developer",
+    "job_title": "Filmmaker and visual artist",
     "locality": "Warsaw",
     "country": "PL",
     "languages": [
       "Arabic",
       "French",
-      "English"
+      "English",
+      "Polish"
     ],
-    "same_as": []
+    "same_as": [
+      "https://www.imdb.com/name/nm12468107/"
+    ]
   },
   "contact": {
     "_email": "Leave email empty, or set email_confirmed to true only after a test message to it has arrived. An unconfirmed address is never published.",
@@ -37,21 +40,48 @@
         "label": "GitHub",
         "url": "https://github.com/Moroccaned",
         "note": "Code and case studies"
+      },
+      {
+        "label": "IMDb",
+        "url": "https://www.imdb.com/name/nm12468107/",
+        "note": "Filmography"
       }
     ]
   },
   "hero": {
-    "who": "Salah Eddine Saadouni",
-    "role": "Independent software · Warsaw",
-    "headline": "Software that <em>has to be</em> right.",
-    "lede": "I build and run my own software from Warsaw: a market-data platform, transport software for Polish hauliers, a price-list tool on the Microsoft Store, an open-source lab that tests AI in French, and the AI system that helps me build them. From 2019 to 2024 I worked in customer support and IT service management, where the job is finding out whether things really do what they claim. I still work that way.",
-    "reading_note": "Every screen above is real and already public: live data, or a demo with sample data, as each caption says. Numbered notes in the text say where a claim comes from: a public link, or a private record I can show you on request.",
+    "kicker": "Fez · Marrakech · Warsaw",
+    "headline": "Salah Eddine <em>Saadouni</em>",
+    "role": "Filmmaker, visual artist, builder.",
+    "lede": "I write and direct short films, shoot on instant film and build images in Photoshop. I also make software, from a transport platform to a tool that tests AI in French. Born in Fez, trained in film at ESAV Marrakech, living in Warsaw.",
     "facts": [
-      "4 products live or open source",
-      "Arabic · French · English",
-      "Warsaw, Poland",
-      "Independent since 2026"
-    ]
+      "Arabic · French · English · Polish",
+      "Polaroids since 2020",
+      "Debut short on IMDb, 2020"
+    ],
+    "photo": "dark-door",
+    "polaroid_rows": [
+      [
+        "tanneries-fes",
+        "el-badi",
+        "dyers-souk",
+        "palace-on-the-water"
+      ],
+      [
+        "the-birds",
+        "horses",
+        "forbidden-tree",
+        "witchcraft"
+      ]
+    ],
+    "composition_rows": [
+      [
+        "story-in-the-forest",
+        "storm-mirrors",
+        "light-keeper"
+      ]
+    ],
+    "images_blurb": "Two bodies of work: instant film shot on location in Morocco and Poland, and compositions built in Photoshop.",
+    "software_blurb": "The same attention, turned to software. Four products are live or open source; the fifth is the AI system I build them with."
   },
   "index": [
     {
@@ -111,7 +141,7 @@
       "name": "Eddyvora",
       "slug": "eddyvora",
       "domain": "AI engineering",
-      "summary": "My AI assistant and engineering system. Agents work in sandboxes; a supervisor runs the tests itself, an independent review decides, and anything outside the rules I set waits for my approval.",
+      "summary": "The AI assistant I built and run on my own server. It helps me build the other products, and it asks me before anything important.",
       "state": "Private · in daily use",
       "private_note": "Eddyvora runs on my own server and has no public interface. What it does with every change:",
       "private_steps": [
@@ -122,98 +152,119 @@
       ]
     }
   ],
-  "principles": [
-    {
-      "title": "Reproduce it before you fix it.",
-      "body": "The habit comes from support: reproduce the problem, collect evidence, find the real cause, fix it without side effects, and explain the result to the person affected. Ruqora's public case studies are written in exactly that structure: report, triage, investigation, root cause, resolution, communication.[[n: <a href=\"https://github.com/Moroccaned/ruqora-fintech-showcase\">Ruqora case study</a> on GitHub, “Support investigations”.]]"
-    },
-    {
-      "title": "Evidence before “done”.",
-      "body": "In Eddyvora a task is complete only when the change exists, the supervisor's own test run passed and an independent review approved it. When the assistant once announced work that was not running, the fix was structural: a reply that claims work has started is now checked against what the back end actually registered.[[n: <a href=\"https://github.com/Moroccaned/eddyvora-ai-automation-showcase\">Eddyvora case study</a>, CASE-01.]]"
-    },
-    {
-      "title": "Say what it cannot do.",
-      "body": "Ruqora shows its own health as the back end reports it, amber included. The French AI Quality Lab declares no overall winner between models, and lists the cases where its own checks were wrong.[[n: <a href=\"https://github.com/Moroccaned/french-ai-quality-lab\">French AI Quality Lab</a> README, “Real results”.]]"
-    },
-    {
-      "title": "Small, reversible changes.",
-      "body": "Ruqora, Frachtio and Eddyvora each release as versioned packages with a way back to the previous version. Ruqora's server changes are also watched for a fixed period after install."
-    }
-  ],
-  "background": {
-    "intro": "From 2019 to 2024 I worked in customer support and IT service management in Warsaw, in French and English. Since 2026 I build and run my own software.",
-    "roles": [
-      {
-        "years": "2026 –",
-        "role": "Python developer, own products and freelance",
-        "org": "Self-employed, Warsaw"
-      },
-      {
-        "years": "2023 – 2024",
-        "role": "IT support agent, bilingual client operations (French / English)",
-        "org": "Diebold Nixdorf",
-        "detail": "Technical support for banking and retail clients. Cases in ServiceNow and Oracle E-Business Suite, within SLA."
-      },
-      {
-        "years": "2021 – 2022",
-        "role": "IT service management specialist",
-        "org": "Majorel",
-        "detail": "Incident coordination in Jira and ITSM tools. Multilingual escalations by phone, email and chat."
-      },
-      {
-        "years": "2019 – 2021",
-        "role": "Customer support and pre-sales specialist",
-        "org": "Webhelp",
-        "detail": "Customer requests within quality and productivity targets. Inbound pre-sales enquiries."
-      }
-    ],
-    "languages": [
-      {
-        "name": "Arabic",
-        "level": "native"
-      },
-      {
-        "name": "French",
-        "level": "C1"
-      },
-      {
-        "name": "English",
-        "level": "C1"
-      }
-    ],
-    "skills": "Python, FastAPI, SQLite, JavaScript and TypeScript, React, Linux, Docker, Cloudflare · pytest, Playwright, test design, regression · ServiceNow, Jira, incident and SLA work · evaluating LLM output."
-  },
   "engage": {
-    "intro": "I'm open to the following. LinkedIn is the fastest way to reach me.",
+    "intro": "I'd like to hear about films, collaborations, exhibitions, products or just a good idea. LinkedIn is the fastest way to reach me.",
     "intents": [
       {
-        "id": "role",
-        "label": "Roles",
-        "subject": "Role",
-        "body": "QA, support engineering, automation or AI-quality roles where French and English both matter. Warsaw or remote."
+        "id": "talk",
+        "label": "A conversation",
+        "subject": "Hello",
+        "body": "You saw something here and want to talk about it."
       },
       {
-        "id": "freelance",
-        "label": "Freelance",
-        "subject": "Freelance",
-        "body": "Python tools, test automation and data pipelines that have to be trustworthy."
+        "id": "film",
+        "label": "Film and image",
+        "subject": "Film",
+        "body": "A collaboration, a shoot, a screening, an exhibition."
       },
       {
         "id": "products",
-        "label": "Products",
+        "label": "The products",
         "subject": "Products",
         "body": "Using Frachtio or CatalogFerry in your company, or connecting them to what you already run."
       },
       {
-        "id": "partnership",
-        "label": "Partnerships",
-        "subject": "Partnership",
-        "body": "Building something together, or an early conversation about where one of these products could go."
+        "id": "build",
+        "label": "Building together",
+        "subject": "Collaboration",
+        "body": "A product idea, or a tool that has to be trustworthy."
       }
     ]
   },
   "colophon": {
-    "made_with": "Built with Eddyvora, my supervised AI engineering system, and Claude, from public records of my work. Static HTML and CSS, no JavaScript.",
-    "type": "Set in Newsreader and JetBrains Mono (SIL Open Font License)."
+    "tagline": "Built in Warsaw.",
+    "line": "Films, images and software."
+  },
+  "films": {
+    "intro": "Trained at ESAV Marrakech, the École Supérieure des Arts Visuels, where I studied dramaturgy, screenwriting and cinematography. My work is about identity, memory and living between two worlds.",
+    "items": [
+      {
+        "year": "2024 –",
+        "title": "Mir'at al-Ruh (The Eternal Reflection)",
+        "role": "Writer · director",
+        "state": "In development",
+        "body": "A lyrical short about a young Moroccan man suspended between two countries and two versions of himself. The script (12 pages), storyboards and shot list are complete."
+      },
+      {
+        "year": "2022 – 23",
+        "title": "Super Peace Project",
+        "role": "Writer · director · storyboard artist",
+        "state": "Pre-production",
+        "body": "A short film with a finished screenplay, storyboards across multiple scenes and detailed shot lists."
+      },
+      {
+        "year": "2020",
+        "title": "Creepy Night",
+        "role": "Writer · director",
+        "state": "Completed",
+        "body": "My debut short film, written and directed in full.",
+        "url": "https://www.imdb.com/name/nm12468107/",
+        "link": "On IMDb"
+      }
+    ],
+    "lead": {
+      "kicker": "Short film · in development",
+      "title": "Mir'at al-Ruh",
+      "subtitle": "The Eternal Reflection",
+      "voice_over": [
+        "“You told yourself it was temporary.",
+        "The cold. The paperwork. The waiting.",
+        "Four years of temporary.”"
+      ],
+      "attribution": "Youssef (V.O.), opening sequence",
+      "body": "A lyrical short about a young Moroccan man suspended between two countries and two versions of himself. The script, storyboards and shot list are complete."
+    }
+  },
+  "frames_page": {
+    "kicker": "Images · Salah Eddine Saadouni",
+    "headline": "Things I have <em>seen and made.</em>",
+    "lede": "Polaroids shot on location in Morocco and Poland since 2020, and compositions built in Photoshop. Every image here is my own.",
+    "polaroids": "Instant film, on location. Each print is dated by the camera.",
+    "compositions": "Digital compositions: surreal, conceptual, built frame by frame.",
+    "polaroid_rows": [
+      [
+        "dark-door",
+        "tanneries-fes",
+        "el-badi",
+        "palace-on-the-water"
+      ],
+      [
+        "dyers-souk",
+        "horses",
+        "the-load",
+        "sanctuary"
+      ],
+      [
+        "the-birds",
+        "forbidden-tree",
+        "witchcraft"
+      ]
+    ],
+    "composition_rows": [
+      [
+        "story-in-the-forest",
+        "storm-mirrors"
+      ],
+      [
+        "light-keeper",
+        "city-fragments",
+        "rosettes"
+      ],
+      [
+        "above-the-clouds",
+        "cloud-rider",
+        "love-coffee"
+      ]
+    ]
   }
 }

@@ -42,6 +42,9 @@ ALLOW = (
     ".github/workflows/monitor.yml",
     "EMAIL.md",
     "MAINTAINING.md",
+    "content/credits.html",
+    "content/photos.json",
+    "tools/optimize_photos.py",
     # the same public files build.py publishes (PUBLISH_FONTS, PUBLISH_STATIC, site.css), named
     # one by one, so a draft image or note dropped into static/ or assets/ is never exported
     "assets/css/site.css",
@@ -94,6 +97,22 @@ def registered_exhibits(root: Path = ROOT) -> set[str]:
     return rels
 
 
+def registered_photos(root: Path = ROOT) -> set[str]:
+    """photos/<name>.webp and photos/<name>-560.webp only for photographs listed in content/photos.json."""
+    path = root / "content" / "photos.json"
+    if not path.exists():
+        return set()
+    if path.is_symlink() or not path.is_file():
+        raise SystemExit("refusing to export: content/photos.json is not a regular file")
+    rels = set()
+    for ph in json.loads(path.read_text(encoding="utf-8-sig")).get("photos", []):
+        name = str(ph.get("file", ""))
+        if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,60}\.webp", name):
+            raise SystemExit(f"refusing to export: invalid photo file name {name!r}")
+        rels |= {f"photos/{name}", f"photos/{name[:-5]}-560.webp"}
+    return rels
+
+
 def _allowed(rel: str, extra: frozenset[str] | set[str] = frozenset()) -> bool:
     if rel in extra:
         return True
@@ -102,7 +121,7 @@ def _allowed(rel: str, extra: frozenset[str] | set[str] = frozenset()) -> bool:
 
 def select(root: Path = ROOT) -> list[str]:
     """Allowed files under root, relative and sorted. Refuses symlinks and special files."""
-    case_studies = indexed_case_studies(root) | registered_exhibits(root)
+    case_studies = indexed_case_studies(root) | registered_exhibits(root) | registered_photos(root)
     picked = []
     for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
         dirnames[:] = [n for n in dirnames if n not in SKIP_DIRS]

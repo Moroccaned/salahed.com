@@ -5,19 +5,26 @@
 @font-face{font-family:N;src:url(../assets/fonts/newsreader-latin-wght-normal.woff2)}
 @font-face{font-family:N;font-style:italic;src:url(../assets/fonts/newsreader-latin-wght-italic.woff2)}
 @font-face{font-family:M;src:url(../assets/fonts/jetbrains-mono-latin-wght-normal.woff2)}
-body{margin:0;background:#f2efe6;color:#17160f}
-.og{width:1200px;height:630px;box-sizing:border-box;padding:72px 84px;display:flex;flex-direction:column;justify-content:space-between;border-bottom:10px solid #b8361a}
+body{margin:0;background:#13130f;color:#ebe7dc}
+.og{width:1200px;height:630px;box-sizing:border-box;padding:64px 84px;display:grid;grid-template-columns:1fr auto;column-gap:64px;background:#13130f;color:#ebe7dc}
+.txt{display:flex;flex-direction:column;justify-content:space-between}
+.pol{align-self:center;height:500px;box-shadow:0 30px 60px -24px rgb(0 0 0/.7)}
+.og svg rect{fill:#ebe7dc} .og svg .g{fill:#f0643c}
 .top{display:flex;align-items:center;gap:18px;font:500 26px M;letter-spacing:.14em}
-h1{font:380 112px/0.98 N;letter-spacing:-.025em;margin:0}
+h1{font:360 104px/0.94 N;letter-spacing:-.03em;margin:0}
+.role{font:400 34px/1.2 N;margin:26px 0 0;color:#cdc8bb}
 em{font-weight:330}
-.bot{display:flex;justify-content:space-between;font:22px M;letter-spacing:.06em;color:#625e52;text-transform:uppercase}
+.bot{display:flex;justify-content:space-between;font:20px M;letter-spacing:.08em;color:#a19c8e;text-transform:uppercase}
 .icon{width:180px;height:180px;display:flex;align-items:center;justify-content:center;background:#f2efe6}
 svg rect{fill:#17160f} svg .g{fill:#b8361a}
 </style></head><body>
 <div class="og" id="og">
+ <div class="txt">
  <div class="top"><svg width="26" height="44" viewBox="0 0 24 40"><rect x="4" y="0" width="16" height="4"/><rect x="0" y="4" width="4" height="14"/><rect class="g" x="4" y="18" width="16" height="4"/><rect x="20" y="22" width="4" height="14"/><rect x="4" y="36" width="16" height="4"/></svg>salahed</div>
- <h1>Software that<br><em>has to be</em> right.</h1>
- <div class="bot"><span>Salah Eddine Saadouni · Independent software</span><span>salahed.com</span></div>
+ <div><h1>Salah Eddine<br><em>Saadouni</em></h1><p class="role">Films, photographs and software.</p></div>
+ <div class="bot"><span>Fez · Marrakech · Warsaw</span><span>salahed.com</span></div>
+ </div>
+ <img class="pol" src="../photos/dark-door.webp" alt="">
 </div>
 <div class="icon" id="icon"><svg width="66" height="110" viewBox="0 0 24 40"><rect x="4" y="0" width="16" height="4"/><rect x="0" y="4" width="4" height="14"/><rect class="g" x="4" y="18" width="16" height="4"/><rect x="20" y="22" width="4" height="14"/><rect x="4" y="36" width="16" height="4"/></svg></div>
 </body></html>

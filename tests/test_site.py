@@ -116,11 +116,14 @@ def test_internal_links_resolve_and_nothing_is_third_party(dist):
 
 def test_notes_are_numbered_in_order(dist):
     out, _ = dist
-    for page in ("index.html", "work/ruqora/index.html", "work/frachtio/index.html", "work/catalogferry/index.html",
-                 "work/french-ai-quality-lab/index.html", "work/eddyvora/index.html"):
-        doc = (out / page).read_text(encoding="utf-8")
-        nums = [int(n) for n in re.findall(r'class="sn-ref" aria-label="Note (\d+)"', doc)]
-        assert nums and nums == list(range(1, len(nums) + 1)), page
+    # case studies carry sourced notes; any other page that has notes numbers them in order too
+    must = {"work/ruqora/index.html", "work/frachtio/index.html", "work/catalogferry/index.html",
+            "work/french-ai-quality-lab/index.html", "work/eddyvora/index.html"}
+    for page in _pages(out):
+        rel = page.relative_to(out).as_posix()
+        nums = [int(n) for n in re.findall(r'class="sn-ref" aria-label="Note (\d+)"', page.read_text(encoding="utf-8"))]
+        assert nums == list(range(1, len(nums) + 1)), rel
+        assert nums or rel not in must, rel
 
 
 # Generic secret shapes only. Patterns that name the owner's private systems are kept out of
@@ -266,7 +269,7 @@ def test_published_facts_match_the_public_record(dist):
         assert f'href="/work/{slug}/"' in home, slug
     ld = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', home, re.S).group(1))
     person = next(g for g in ld["@graph"] if g["@type"] == "Person")
-    assert person["knowsLanguage"] == ["Arabic", "French", "English"]
+    assert person["knowsLanguage"] == ["Arabic", "French", "English", "Polish"]
     assert "email" not in person or person["email"].startswith("mailto:")
 
 
@@ -276,6 +279,8 @@ def test_dates_come_from_content_not_git_or_the_clock(dist):
     cfg = _cfg()
     expected = {"https://salahed.com/": cfg["site"]["updated"],
                 "https://salahed.com/now/": b.read_page(ROOT / "content" / "now.html")[0]["updated"]}
+    expected["https://salahed.com/frames/"] = cfg["site"]["updated"]
+    expected["https://salahed.com/credits/"] = b.read_page(ROOT / "content" / "credits.html")[0]["updated"]
     expected["https://salahed.com/log/"] = max(e["date"] for e in b.log_entries())
     for item in cfg["index"]:
         meta, _ = b.read_page(ROOT / "content" / "work" / f"{item['slug']}.html")
@@ -507,12 +512,14 @@ def test_every_exhibit_is_real_captioned_and_published_only_when_used(dist):
         assert len(e["alt"]) > 60 and e["source"].startswith("https://"), n
 
 
-def test_home_page_shows_product_screens_but_loads_only_text_first(dist):
-    """The hero is text (fast LCP); every product screen on the home page is lazy-loaded."""
+def test_home_page_loads_only_the_opening_photograph_first(dist):
+    """The opening Polaroid is the one image fetched eagerly (it is the first thing seen); every other photograph
+    and product screen on the home page is lazy-loaded, so the phone budget holds."""
     out, _ = dist
     home = (out / "index.html").read_text(encoding="utf-8")
     imgs = re.findall(r"<img [^>]*>", home)
-    assert len(imgs) >= 4 and all('loading="lazy"' in i for i in imgs)
+    eager = [i for i in imgs if 'loading="lazy"' not in i]
+    assert len(imgs) >= 12 and len(eager) == 1 and 'fetchpriority="high"' in eager[0] and "/photos/" in eager[0]
 
 
 GENERIC_HEADINGS = {"The problem", "The approach", "The idea", "The architecture", "What it does", "What it is",
@@ -541,3 +548,23 @@ def test_now_page_is_dated_with_the_launch(dist):
     assert '<time datetime="2026-12-20">20 December 2026</time>' in doc
     assert 'href="/log/"' in doc
     assert "calmer interface" not in doc
+
+
+def test_no_resume_or_technical_footer_content_is_published(dist):
+    out, _ = dist
+    banned = ["Diebold", "Majorel", "Webhelp", "ServiceNow", "Jira", "IT support", "customer support",
+              "service management", "2019", "Built with Eddyvora", "SIL Open", "fonts that stay cached", "No cookies, analytics"]
+    for f in out.rglob("*.html"):
+        if f.parent.name == "credits":
+            continue
+        doc = f.read_text(encoding="utf-8")
+        for w in banned:
+            assert w not in doc, (f.relative_to(out), w)
+
+
+def test_photos_are_published_only_when_listed_and_present(tmp_path, monkeypatch):
+    b = _load_build()
+    monkeypatch.setattr(b, "photo_items", lambda: [])
+    out = tmp_path / "d"
+    b.build(out)
+    assert not (out / "photos").exists() and 'id="frames"' not in (out / "index.html").read_text(encoding="utf-8")

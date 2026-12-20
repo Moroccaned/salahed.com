@@ -163,6 +163,15 @@ def fingerprint(src: Path, out_dir: Path, rel_dir: str) -> str:
     return f"/{rel_dir}/{name}"
 
 
+def fingerprint_text(text: str, name: str, out_dir: Path, rel_dir: str) -> str:
+    data = text.encode("utf-8")
+    stem, suffix = name.rsplit(".", 1)
+    fname = f"{stem}.{hashlib.sha256(data).hexdigest()[:10]}.{suffix}"
+    (out_dir / rel_dir).mkdir(parents=True, exist_ok=True)
+    (out_dir / rel_dir / fname).write_bytes(data)
+    return f"/{rel_dir}/{fname}"
+
+
 def content_date(value, where: str) -> str:
     """An explicit, hand-maintained "updated" date (YYYY-MM-DD).
 
@@ -224,7 +233,7 @@ MARK = (
     "</svg>"
 )
 
-NAV = [("Work", "/#work"), ("Log", "/log/"), ("Now", "/now/"), ("Contact", "/#contact")]
+NAV = [("Images", "/frames/"), ("Film", "/#film"), ("Software", "/#work"), ("Contact", "/#contact")]
 CSP = ("default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; "
        "connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'")
 
@@ -238,7 +247,7 @@ def head(cfg, *, title, description, path, css, og_type="website", jsonld=None, 
         ld = '<script type="application/ld+json">' + json.dumps(jsonld, ensure_ascii=False).replace("</", "<\\/") + "</script>\n"
     canon = (f'<link rel="canonical" href="{esc(url)}">\n<meta property="og:url" content="{esc(url)}">\n'
              if index else '<meta name="robots" content="noindex">\n')
-    alt = f"{site['name']}: software that has to be right."
+    alt = f"{site['name']}: films, photographs and software."
     return f"""<!doctype html>
 <html lang="{esc(site['locale'])}">
 <head>
@@ -290,22 +299,15 @@ def footer(cfg) -> str:
     col = cfg["colophon"]
     year = _dt.datetime.now(UTC).year
     links = contact_links(cfg)
-    link_html = "".join(f'<li><a href="{esc(l["url"])}" rel="me">{esc(l["label"])}</a></li>' for l in links)
+    soc = "".join(f'<li><a href="{esc(l["url"])}" rel="me">{esc(l["label"])} <span aria-hidden="true">↗</span></a></li>' for l in links)
     return f"""<footer class="colophon">
 <div class="wrap colophon-in">
-<div class="col-brand">{MARK}<p>© {year} {esc(cfg['site']['name'])}</p></div>
-<div class="col-text">
-<p>{col['made_with']}</p>
-<p>{col['type']}</p>
-<p class="weight">%%WEIGHT%%</p>
-</div>
-<ul class="col-links">
-<li><a href="/now/">Now</a></li>
-<li><a href="/log/">Log</a></li>
-<li><a href="/feed.xml">Feed</a></li>
-<li><a href="/#contact">Contact</a></li>
-{link_html}
-</ul>
+<div class="col-brand">{MARK}<p class="col-name">{esc(cfg['site']['name'])}</p><p>{esc(col['tagline'])}</p></div>
+<nav class="col-nav" aria-label="Footer"><ul role="list">
+<li><a href="/frames/">Images</a></li><li><a href="/#film">Film</a></li><li><a href="/#work">Software</a></li><li><a href="/log/">Notebook</a></li><li><a href="/now/">Now</a></li><li><a href="/#contact">Contact</a></li>
+</ul></nav>
+<ul class="col-links" role="list">{soc}</ul>
+<p class="col-fine">© {year} {esc(cfg['site']['name'])} · <a href="/credits/">Credits</a></p>
 </div>
 </footer>
 """
@@ -329,103 +331,108 @@ def label(text: str, hid: str) -> str:
 
 # --------------------------------------------------------------------------- pages
 
-def page_home(cfg, css, ex: Exhibits, latest: list[dict]):
+def chapter(no: str, title: str, hid: str, blurb: str = "") -> str:
+    """A chapter heading: roman numeral, title and one line, like a title card between reels."""
+    b = f'<p class="ch-blurb">{blurb}</p>' if blurb else ""
+    return f'<header class="chapter"><span class="ch-no" aria-hidden="true">{no}</span><h2 id="{hid}">{title}</h2>{b}</header>'
+
+
+def page_home(cfg, css, ex: Exhibits, latest: list[dict], photos: list[dict]):
     notes = Notes()
     h = cfg["hero"]
     site = cfg["site"]
     email = cfg["contact"]["email"]
+    by = {Path(p["file"]).stem: p for p in photos}
 
+    cover = by.get(h.get("photo", ""))
+    cover_fig = ""
+    if cover:
+        cover_fig = (f'<figure class="opening-photo">{photo_img(cover, eager=True, sizes="(min-width: 70rem) 30rem, 78vw")}'
+                     f'<figcaption>{esc(cover["title"])} <span>{esc(cover.get("caption", ""))}</span></figcaption></figure>')
     facts = "".join(f"<li>{esc(f)}</li>" for f in h.get("facts", []))
-    hero = f"""<section class="band hero" aria-labelledby="hero-h">
-<div class="wrap grid">
-<div class="main wide">
-<p class="who"><strong>{esc(h['who'])}</strong><span>{esc(h['role'])}</span></p>
+    hero = f"""<section class="opening" aria-labelledby="hero-h">
+<div class="wrap opening-in">
+<div class="opening-text">
+<p class="kicker">{esc(h['kicker'])}</p>
 <h1 id="hero-h">{h['headline']}</h1>
+<p class="opening-role">{esc(h['role'])}</p>
 <p class="lede">{notes(h['lede'])}</p>
-<p class="actions"><a class="btn" href="#work">See the work <span aria-hidden="true">↓</span></a><a class="link-arrow" href="#contact">Get in touch</a></p>
-{f'<ul class="hero-facts" role="list">{facts}</ul>' if facts else ''}
+{f'<ul class="opening-facts" role="list">{facts}</ul>' if facts else ''}
 </div>
+{cover_fig}
 </div>
 </section>"""
 
-    plates = []
-    for item in cfg["index"]:
-        name = esc(item["name"])
-        if item.get("exhibit"):
-            media = ex.html(item["exhibit"], plate=f"Plate {item['no']}")
-        else:
-            media = (f'<div class="ex-private"><p class="ex-private-k">No public screens</p>'
-                     f'<p>{notes(item.get("private_note", "Private software."))}</p>'
-                     + ('<ol class="ex-steps" role="list">' + "".join(f"<li>{esc(x)}</li>" for x in item["private_steps"]) + "</ol>"
-                        if item.get("private_steps") else "") + '</div>')
-        live = ""
-        if item.get("live"):
-            live = f'<a class="plate-live" href="{esc(item["live"][1])}">{esc(item["live"][0])} <span aria-hidden="true">↗</span></a>'
-        plates.append(f"""<li class="plate">
-<div class="plate-text">
-<p class="plate-k"><span class="plate-no">{esc(item['no'])}</span>{esc(item['domain'])}</p>
-<h3 class="plate-name"><a href="/work/{item['slug']}/">{name}</a></h3>
-<p class="plate-sum">{notes(item['summary'])}</p>
-<p class="plate-state">{esc(item['state'])}</p>
-<p class="plate-links"><a class="link-arrow" href="/work/{item['slug']}/">Case study <span aria-hidden="true">→</span></a>{live}</p>
-</div>
-<div class="plate-media">{media}</div>
-</li>""")
-    work = f"""<section class="band work" aria-labelledby="work-h" id="work">
+    images = ""
+    if photos:
+        rows = "".join(justified([by[s] for s in row if s in by]) for row in h.get("polaroid_rows", []))
+        comp = "".join(justified([by[s] for s in row if s in by]) for row in h.get("composition_rows", []))
+        images = f"""<section class="band images" aria-labelledby="images-h" id="images">
 <div class="wrap">
-{label('Work', 'work-h')}
-<ol class="plates" role="list">
-{''.join(plates)}
-</ol>
-<p class="reading-note">{notes(h['reading_note'])}</p>
+{chapter('I', 'Images', 'images-h', esc(h['images_blurb']))}
+<h3 class="sub">Polaroids <span>Morocco and Poland, since 2020</span></h3>
+{rows}
+<h3 class="sub">Compositions <span>Photoshop, built frame by frame</span></h3>
+{comp}
+<p class="more"><a class="link-arrow" href="/frames/">All {len(photos)} images <span aria-hidden="true">→</span></a></p>
 </div>
 </section>"""
 
-    log = ""
+    fl = cfg.get("films")
+    films = ""
+    if fl:
+        lead = fl["lead"]
+        vo = "".join(f"<span>{esc(line)}</span>" for line in lead["voice_over"])
+        credits = "".join(
+            f'<li><span class="cr-year">{esc(f["year"])}</span><span class="cr-title">{esc(f["title"])}</span>'
+            f'<span class="cr-role">{esc(f["role"])} · {esc(f["state"])}'
+            f'{(" · <a href=" + chr(34) + esc(f["url"]) + chr(34) + ">" + esc(f["link"]) + " ↗</a>") if f.get("url") else ""}</span></li>'
+            for f in fl["items"] if not f["title"].startswith(lead["title"]))
+        films = f"""<section class="cinema" aria-labelledby="film-h" id="film">
+<div class="wrap">
+{chapter('II', 'Film', 'film-h', esc(fl['intro']))}
+<div class="title-card">
+<p class="tc-k">{esc(lead['kicker'])}</p>
+<p class="tc-title">{esc(lead['title'])}</p>
+<p class="tc-sub">{esc(lead['subtitle'])}</p>
+<blockquote class="vo"><p>{vo}</p><footer>{esc(lead['attribution'])}</footer></blockquote>
+</div>
+<p class="tc-body">{esc(lead['body'])}</p>
+<ol class="credits" role="list">{credits}</ol>
+</div>
+</section>"""
+
+    cards = []
+    for item in cfg["index"]:
+        media = ex.html(item["exhibit"]) if item.get("exhibit") else ""
+        live = (f'<a class="card-live" href="{esc(item["live"][1])}">{esc(item["live"][0])} <span aria-hidden="true">↗</span></a>'
+                if item.get("live") else "")
+        cls = "card" if media else "card card-text"
+        cards.append(f"""<li class="{cls}">
+{media}
+<h3 class="card-name"><a href="/work/{item['slug']}/">{esc(item['name'])}</a></h3>
+<p class="card-sum">{notes(item['summary'])}</p>
+<p class="card-links"><a class="link-arrow" href="/work/{item['slug']}/">The story <span aria-hidden="true">→</span></a>{live}</p>
+</li>""")
+    work = f"""<section class="band software" aria-labelledby="work-h" id="work">
+<div class="wrap">
+{chapter('III', 'Software', 'work-h', esc(h['software_blurb']))}
+<ol class="cards" role="list">
+{''.join(cards)}
+</ol>
+</div>
+</section>"""
+
+    nb = ""
     if latest:
         items = "".join(
             f'<li><time datetime="{esc(e["date"])}">{esc(e["date"])}</time><a href="/log/#{e["slug"]}">{esc(e["title"])}</a></li>'
             for e in latest)
-        log = f"""<section class="band" aria-labelledby="log-h" id="latest">
-<div class="wrap grid">
-{label('Latest', 'log-h')}
-<div class="main wide">
+        nb = f"""<section class="band" aria-labelledby="nb-h" id="notebook">
+<div class="wrap">
+{chapter('IV', 'Notebook', 'nb-h', 'Dated notes on what I am making.')}
 <ol class="latest" role="list">{items}</ol>
-<p class="latest-more"><a class="link-arrow" href="/log/">The full log <span aria-hidden="true">→</span></a> <a class="link-arrow" href="/feed.xml">Feed</a></p>
-</div>
-</div>
-</section>"""
-
-    pr = "".join(
-        f'<li><h3>{esc(p["title"])}</h3><p>{notes(p["body"])}</p></li>' for p in cfg["principles"]
-    )
-    method = f"""<section class="band" aria-labelledby="method-h" id="method">
-<div class="wrap grid">
-{label('How I work', 'method-h')}
-<div class="main">
-<ol class="principles" role="list">{pr}</ol>
-</div>
-</div>
-</section>"""
-
-    bg = cfg["background"]
-    roles = "".join(
-        f"""<li><span class="cv-years">{esc(r['years'])}</span><div class="cv-what"><h3>{esc(r['role'])}</h3>
-<p class="cv-org">{esc(r['org'])}</p>{f'<p class="cv-detail">{esc(r["detail"])}</p>' if r.get('detail') else ''}</div></li>"""
-        for r in bg.get("roles", []))
-    langs = ""
-    if bg.get("languages"):
-        langs = ('<dl class="langs">' + "".join(
-            f'<div><dt>{esc(l["name"])}</dt><dd>{esc(l["level"])}</dd></div>' for l in bg["languages"]) + "</dl>")
-    skills = f'<p class="skills"><span class="skills-k">Tools</span> {esc(bg["skills"])}</p>' if bg.get("skills") else ""
-    background = f"""<section class="band" aria-labelledby="bg-h" id="background">
-<div class="wrap grid">
-{label('Background', 'bg-h')}
-<div class="main">
-<p class="statement">{notes(bg['intro'])}</p>
-<ol class="cv" role="list">{roles}</ol>
-{langs}{skills}
-</div>
+<p class="more"><a class="link-arrow" href="/log/">All notes <span aria-hidden="true">→</span></a> <a class="link-arrow" href="/feed.xml">Feed</a></p>
 </div>
 </section>"""
 
@@ -453,14 +460,12 @@ def page_home(cfg, css, ex: Exhibits, latest: list[dict]):
             f'<span>{esc(l.get("note", ""))}</span><span class="arrow" aria-hidden="true">↗</span></a></li>'
             for l in others) + "</ul>"
     contact = f"""<section class="band contact" aria-labelledby="contact-h" id="contact">
-<div class="wrap grid">
-{label('Contact', 'contact-h')}
-<div class="main wide">
+<div class="wrap">
+{chapter('IV', 'Contact', 'contact-h')}
 {big}
 <p class="intro">{notes(eng['intro'])}</p>
 <ul class="asks" role="list">{lines}</ul>
 {elsewhere}
-</div>
 </div>
 </section>"""
 
@@ -478,15 +483,14 @@ def page_home(cfg, css, ex: Exhibits, latest: list[dict]):
              **({"address": {"@type": "PostalAddress", "addressLocality": person["locality"],
                              "addressCountry": person.get("country", "")}} if person.get("locality") else {}),
              **({"knowsLanguage": person["languages"]} if person.get("languages") else {}),
-             "knowsAbout": ["Software testing", "Quality assurance", "IT service management", "Python",
-                            "AI evaluation", "Automation"],
-             **({"sameAs": same} if same else {})},
+             "knowsAbout": ["Filmmaking", "Screenwriting", "Photography", "Digital composition", "Software"],
+             **({"sameAs": sorted(set(same))} if same else {})},
         ],
     }
     return shell(
         cfg,
         head_html=head(cfg, title=site["title"], description=site["description"], path="/", css=css, jsonld=jsonld),
-        body=hero + work + log + method + background + contact, body_class="home",
+        body=hero + images + films + work + contact, body_class="home",
     )
 
 
@@ -593,6 +597,90 @@ def page_redirect(cfg, to: str) -> str:
 
 
 
+PHOTO_GRID_W = 560
+
+
+def photo_items() -> list[dict]:
+    """content/photos.json lists only photographs the owner approved. Nothing is published that is not listed.
+    Each <name>.webp has a <name>-560.webp grid copy (tools/optimize_photos.py makes both from the originals)."""
+    f = CONTENT / "photos.json"
+    if not f.exists():
+        return []
+    items = json.loads(regular(f).read_text(encoding="utf-8-sig")).get("photos", [])
+    for ph in items:
+        for k in ("file", "title", "alt", "width", "height", "series"):
+            if not ph.get(k):
+                raise SystemExit(f"content/photos.json: every photo needs {k}")
+        if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,60}\.webp", ph["file"]):
+            raise SystemExit(f"content/photos.json: {ph['file']!r} must be a <name>.webp made by tools/optimize_photos.py")
+        for name in (ph["file"], ph["file"].replace(".webp", "-560.webp")):
+            regular(ROOT / "photos" / name)
+    return items
+
+
+def photo_slug(ph: dict) -> str:
+    return Path(ph["file"]).stem
+
+
+def photo_img(ph: dict, *, eager: bool = False, sizes: str = "(min-width: 70rem) 28vw, 70vw") -> str:
+    s, w = photo_slug(ph), int(ph["width"])
+    srcset = f"/photos/{s}-560.webp {min(PHOTO_GRID_W, w)}w" + (f", /photos/{s}.webp {w}w" if w > PHOTO_GRID_W else "")
+    load = 'fetchpriority="high"' if eager else 'loading="lazy"'
+    return (f'<img src="/photos/{s}.webp" srcset="{srcset}" sizes="{sizes}" width="{w}" height="{int(ph["height"])}" '
+            f'alt="{esc(ph["alt"])}" {load} decoding="async">')
+
+
+def photo_fig(ph: dict, *, sizes: str = "(min-width: 70rem) 28vw, 70vw") -> str:
+    """A photograph at its own proportions (never cropped); its row's flex share comes from the generated CSS."""
+    cap = f'<figcaption><span class="ph-title">{esc(ph["title"])}</span> {esc(ph.get("caption", ""))}</figcaption>'
+    return (f'<figure class="ph ph-{photo_slug(ph)}"><a href="/photos/{photo_slug(ph)}.webp" class="ph-link" '
+            f'aria-label="{esc(ph["title"])}, full size">'
+            f'{photo_img(ph, sizes=sizes)}</a>{cap}</figure>')
+
+
+def justified(row: list[dict]) -> str:
+    """One row of photographs at equal height: each takes width in proportion to its aspect ratio (CSS --r)."""
+    return f'<div class="jrow">{"".join(photo_fig(p) for p in row)}</div>' if row else ""
+
+
+def photo_css(photos: list[dict]) -> str:
+    """Per-photo aspect ratios as CSS custom properties (the CSP forbids inline styles)."""
+    return "\n/* generated by build.py from content/photos.json */\n" + "".join(
+        f".ph-{photo_slug(p)}{{--r:{int(p['width']) / int(p['height']):.4f}}}\n" for p in photos)
+
+
+def page_frames(cfg, css, photos: list[dict]) -> str:
+    fr = cfg["frames_page"]
+    by = {photo_slug(p): p for p in photos}
+    listed = [s for rows in (fr["polaroid_rows"], fr["composition_rows"]) for row in rows for s in row]
+    if sorted(listed) != sorted(by):
+        raise SystemExit("frames_page rows must list every photo in content/photos.json exactly once")
+    pol = "".join(justified([by[s] for s in row]) for row in fr["polaroid_rows"])
+    com = "".join(justified([by[s] for s in row]) for row in fr["composition_rows"])
+    body = f"""<section class="band frames-head" aria-labelledby="fr-h">
+<div class="wrap">
+<p class="kicker">{esc(fr['kicker'])}</p>
+<h1 id="fr-h">{fr['headline']}</h1>
+<p class="lede">{esc(fr['lede'])}</p>
+</div>
+</section>
+<section class="band images" aria-labelledby="pol-h">
+<div class="wrap">
+{chapter('I', 'Polaroids', 'pol-h', esc(fr['polaroids']))}
+{pol}
+</div>
+</section>
+<section class="band images" aria-labelledby="com-h">
+<div class="wrap">
+{chapter('II', 'Compositions', 'com-h', esc(fr['compositions']))}
+{com}
+</div>
+</section>"""
+    site = cfg["site"]
+    return shell(cfg, head_html=head(cfg, title=f"Images · {site['name']}", description=fr["lede"], path="/frames/", css=css),
+                 body=body, current="/frames/", body_class="frames-page")
+
+
 def log_entries() -> list[dict]:
     """content/log.json: dated, hand-written entries about the site and what ships on it."""
     entries = json.loads(regular(CONTENT / "log.json").read_text(encoding="utf-8-sig"))["entries"]
@@ -652,7 +740,9 @@ def build(out: Path, *, release: bool = False, cfg: dict | None = None) -> dict:
     (out / "assets" / "fonts").mkdir(parents=True)
     for f in pick(ASSETS / "fonts", PUBLISH_FONTS):
         shutil.copyfile(f, out / "assets" / "fonts" / f.name, follow_symlinks=False)
-    css = fingerprint(ASSETS / "css" / "site.css", out, "assets/css")
+    ph = photo_items()
+    css = fingerprint_text(regular(ASSETS / "css" / "site.css").read_text(encoding="utf-8") + photo_css(ph),
+                           "site.css", out, "assets/css")
     static = pick(STATIC, PUBLISH_STATIC)
     missing = set(PUBLISH_STATIC) - {f.name for f in static}
     if missing:
@@ -662,8 +752,14 @@ def build(out: Path, *, release: bool = False, cfg: dict | None = None) -> dict:
 
     ex = load_exhibits()
     entries = log_entries()
+    if ph:
+        (out / "photos").mkdir()
+        for item in ph:
+            for name in (item["file"], item["file"].replace(".webp", "-560.webp")):
+                shutil.copyfile(regular(ROOT / "photos" / name), out / "photos" / name, follow_symlinks=False)
+
     pages: dict[str, tuple[str, str]] = {}   # path -> (html, lastmod)
-    pages["/"] = (page_home(cfg, css, ex, entries[:3]), content_date(site.get("updated"), "content/site.json site"))
+    pages["/"] = (page_home(cfg, css, ex, entries[:3], ph), content_date(site.get("updated"), "content/site.json site"))
 
     work = cfg["index"]
     for n, item in enumerate(work):
@@ -679,12 +775,18 @@ def build(out: Path, *, release: bool = False, cfg: dict | None = None) -> dict:
     mod = content_date(meta.get("updated"), "content/now.html")
     pages["/now/"] = (page_article(cfg, css, meta=meta, content=content, path="/now/",
                                    modified=mod, current="/now/"), mod)
-    lmeta = {"title": "Log", "kicker": "Log · what changed and why",
-             "headline": "The build <em>log.</em>",
-             "description": "Dated notes on what changes on salahed.com and the products behind it. Written by hand; every entry is something that happened. Also available as a feed.",
+    entries = log_entries()
+    cmeta, ccontent = read_page(CONTENT / "credits.html")
+    cmod = content_date(cmeta.get("updated"), "content/credits.html")
+    pages["/credits/"] = (page_article(cfg, css, meta=cmeta, content=ccontent, path="/credits/", modified=cmod), cmod)
+    lmeta = {"title": "Notebook", "kicker": "Notebook",
+             "headline": "Notes from <em>the bench.</em>",
+             "description": "Dated notes on what I am making and learning. Written by hand; every entry is something that happened. Also available as a feed.",
              "updated": entries[0]["date"]}
     pages["/log/"] = (page_article(cfg, css, meta=lmeta, content=log_content(entries), path="/log/",
                                    modified=entries[0]["date"], current="/log/"), entries[0]["date"])
+    if ph:
+        pages["/frames/"] = (page_frames(cfg, css, ph), site["updated"])
     pages["/404.html"] = (page_404(cfg, css), "")
     ex.publish(out)
 
@@ -693,15 +795,9 @@ def build(out: Path, *, release: bool = False, cfg: dict | None = None) -> dict:
     fonts = {f.name: f.stat().st_size for f in (out / "assets" / "fonts").glob("*.woff2")}
     report = {}
     for path, (doc, _) in pages.items():
-        used = [n for n in fonts if "italic" not in n or "<em" in doc]
-        font_b = sum(fonts[n] for n in used)
         final = doc
-        for _ in range(3):  # converge: the number is part of the page it measures
-            own = len(final.encode("utf-8")) + css_b
-            token = (f"This page is {kb(own)} of HTML and CSS, plus {kb(font_b)} of fonts that stay cached. "
-                     f"No cookies, analytics or third-party requests.")
-            final = doc.replace("%%WEIGHT%%", token)
-        report[path] = len(final.encode("utf-8")) + css_b
+        own = len(final.encode("utf-8")) + css_b
+        report[path] = own
         target = out / ("404.html" if path == "/404.html" else "index.html" if path == "/" else path.strip("/") + "/index.html")
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(final, encoding="utf-8", newline="\n")
