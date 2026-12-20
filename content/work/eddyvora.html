@@ -47,7 +47,7 @@
 <section>
 <h2>Trust, enforced outside the model</h2>
 <p>The rules that matter are enforced by the supervisor, not requested in a prompt. Each agent works on an isolated copy of the repository. Repository files, issues, web pages and tool output are treated as untrusted data, and instructions found there are not followed. When an agent reaches a milestone, the supervisor inspects the change, scans it for secrets and commits it. It also runs the official test command itself instead of taking the agent's word for it.[[n: Eddyvora supervisor operating rules (private), as given to every engineering agent.]]</p>
-<p>For production work the boundary is written down. Small, contained fixes can ship through automated checks with automatic rollback. Anything that changes methodology, data, security or the shape of the system needs my approval, with a review and a proposed solution attached. Wallet signing and trading are never allowed.[[n: Owner standing rule (private), 2026-11-28. The exact thresholds and checks are deliberately not published.]]</p>
+<p>For production work the boundary is written down. I have pre-approved one narrow class of change: small, contained fixes may ship through automated checks with automatic rollback. Anything else, including any change to methodology, data, security or the shape of the system, needs my approval, with a review and a proposed solution attached. Wallet signing and trading are never allowed.[[n: Owner standing rule (private), 2026-11-28. The exact thresholds and checks are deliberately not published.]]</p>
 </section>
 
 <section>
@@ -58,7 +58,7 @@
 
 <section>
 <h2>When it says it's working</h2>
-<p>Once, a chat reply announced “Mission initiated” while no task existed, and at the same time a real task looked frozen while it was quietly writing 43 files. There were four root causes, among them a fallback model that described work it had not started and a progress report that only arrived at the end. The fix was structural: a reply that claims work has started is checked against what the back end actually did in that turn, and is visibly marked “Not started” when nothing is running.[[n: <a href="https://github.com/Moroccaned/eddyvora-ai-automation-showcase/blob/main/cases/CASE-01-false-started-message.md">Eddyvora CASE-01</a>.]]</p>
+<p>Once, a chat reply announced “Mission initiated” while no task existed, and at the same time a real task looked frozen while it was in fact working. There were four root causes, among them a fallback model that described work it had not started and a progress report that only arrived at the end. The fix was structural: a reply that claims work has started is checked against what the back end actually did in that turn, and is visibly marked “Not started” when nothing is running.[[n: <a href="https://github.com/Moroccaned/eddyvora-ai-automation-showcase/blob/main/cases/CASE-01-false-started-message.md">Eddyvora CASE-01</a>.]]</p>
 </section>
 
 <section>

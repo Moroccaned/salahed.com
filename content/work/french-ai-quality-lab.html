@@ -19,7 +19,7 @@
 ---
 <section>
 <h2>Why French</h2>
-<p>AI assistants are mostly tested in English. French has its own traps: agreement, the subjunctive, <em>tu</em> and <em>vous</em>, false friends, Belgian and Swiss numbers, and the way a summary can quietly drop a negation. I speak French at C1 and spent years supporting French-speaking customers, so I built the test suite I would have wanted.</p>
+<p>French has its own traps for AI assistants: agreement, the subjunctive, <em>tu</em> and <em>vous</em>, false friends, Belgian and Swiss numbers, and the way a summary can quietly drop a negation. I speak French at C1 and spent years supporting French-speaking customers, so I built the test suite I would have wanted.</p>
 </section>
 
 <section>
@@ -40,10 +40,10 @@
 <tr><td><code>gemini-3.5-flash-lite</code> (Google)</td><td class="num">94 / 106 · 88.7%</td><td class="num">752 ms</td></tr>
 </tbody>
 </table></div>
-<p>These are automated rates only, and no overall winner is declared. The interesting part is what the checks caught. All four models wrote « quel que soit la météo », where the feminine noun needs « <strong>quelle</strong> que soit ». Two summaries of a product recall dropped the safety instruction « ne pas consommer ». Three turned « fin de l'année prochaine » into « d'ici fin 2025 », a date the source never gave.[[n: <a href="https://github.com/Moroccaned/french-ai-quality-lab/blob/main/docs/V3_BENCHMARK_2026-11-25.md">V3 benchmark report</a>, 25 November 2026.]]</p>
+<p>These are the original automated rates; denominators differ because manual and blocked cases are excluded, and a later evaluator fix changed two of them (to 98/105 and 103/109). No overall winner is declared. The interesting part is what the checks caught. All four models wrote « quel que soit la météo », where the feminine noun needs « <strong>quelle</strong> que soit ». Two summaries of a product recall dropped the safety instruction « ne pas consommer ». Three turned « fin de l'année prochaine » into « d'ici fin 2025 », a date the source never gave.[[n: <a href="https://github.com/Moroccaned/french-ai-quality-lab/blob/main/docs/V3_BENCHMARK_2026-11-25.md">V3 benchmark report</a>, 25 November 2026.]]</p>
 </section>
 
 <section>
 <h2>Testing the tests</h2>
-<p>The benchmark report also lists the cases where <strong>the checks themselves were wrong</strong>, and how they were handled. 116 accepted alternative answers document valid paraphrases, and a permanent test requires every alternative to pass its own case's checks, so a check cannot silently reject a correct answer. A test suite is only useful if its own errors are tracked as carefully as the product's.</p>
+<p>The benchmark report also lists the cases where <strong>the checks themselves were wrong</strong>, and how they were handled. 116 accepted alternative answers document valid paraphrases, and a permanent test requires every alternative to pass its own case's checks, so a check cannot silently reject any of those recorded correct answers. A test suite is only useful if its own errors are tracked as carefully as the product's.</p>
 </section>

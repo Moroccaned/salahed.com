@@ -7,7 +7,7 @@
     "name": "Salah Eddine Saadouni",
     "wordmark": "salahed",
     "title": "Salah Eddine Saadouni: independent software, built to be checked",
-    "description": "Salah Eddine Saadouni builds and runs his own software from Warsaw: Ruqora, Frachtio, CatalogFerry, Eddyvora and the French AI Quality Lab, after five years in IT support and service management.",
+    "description": "Salah Eddine Saadouni builds and runs his own software from Warsaw: Ruqora, Frachtio, CatalogFerry, Eddyvora and the French AI Quality Lab, after working in IT support and service management from 2019 to 2024.",
     "locale": "en",
     "updated": "2026-12-20"
   },
@@ -36,8 +36,8 @@
     "who": "Salah Eddine Saadouni",
     "role": "Independent software · Warsaw",
     "headline": "Software that <em>has to be</em> right.",
-    "lede": "I build and run my own products: a market-data platform, transport management software, a price-list tool on the Microsoft Store, and the AI system that helps me build them. Before that I spent five years in IT support and service management, where the job is finding out whether things really do what they claim. I still work that way.",
-    "reading_note": "Every product below is real. Four are live or open source and one is private. Numbered notes say where a claim comes from, so you can check it."
+    "lede": "I build and run my own products: a market-data platform, transport management software, a price-list tool on the Microsoft Store, and the AI system that helps me build them. From 2019 to 2024 I worked in customer support and IT service management, where the job is finding out whether things really do what they claim. I still work that way.",
+    "reading_note": "Four of these products are live or open source; one is private. Numbered notes say where each claim comes from: a public link you can check, or a private record I can show you on request."
   },
 
   "index": [
@@ -78,7 +78,7 @@
       "name": "Eddyvora",
       "slug": "eddyvora",
       "domain": "AI engineering",
-      "summary": "My AI assistant and engineering system. Agents work in sandboxes; a supervisor runs the tests itself, a different model reviews, and anything with real-world effect waits for me.",
+      "summary": "My AI assistant and engineering system. Agents work in sandboxes; a supervisor runs the tests itself, an independent review decides, and anything outside the rules I set waits for my approval.",
       "state": "Private · in daily use"
     }
   ],
@@ -90,7 +90,7 @@
     },
     {
       "title": "Evidence before “done”.",
-      "body": "In Eddyvora a task is complete only when the change exists, the supervisor's own test run passed and a different model approved it. When the assistant once announced work that was not running, the fix made that impossible: only the back end can now say a task has started.[[n: <a href=\"https://github.com/Moroccaned/eddyvora-ai-automation-showcase\">Eddyvora case study</a>, CASE-01.]]"
+      "body": "In Eddyvora a task is complete only when the change exists, the supervisor's own test run passed and an independent review approved it. When the assistant once announced work that was not running, the fix was structural: a reply that claims work has started is now checked against what the back end actually registered.[[n: <a href=\"https://github.com/Moroccaned/eddyvora-ai-automation-showcase\">Eddyvora case study</a>, CASE-01.]]"
     },
     {
       "title": "Say what it cannot do.",
@@ -98,7 +98,7 @@
     },
     {
       "title": "Small, reversible changes.",
-      "body": "Ruqora, Frachtio and Eddyvora each release as versioned packages with a one-step way back. Ruqora's server changes are watched for a fixed period after install before they count."
+      "body": "Ruqora, Frachtio and Eddyvora each release as versioned packages with a way back to the previous version. Ruqora's server changes are also watched for a fixed period after install."
     }
   ],
 

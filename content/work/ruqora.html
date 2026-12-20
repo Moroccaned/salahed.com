@@ -10,7 +10,7 @@
     ["Role", "Mine: product, engineering and operations"],
     ["State", "Live at ruqora.trade · guests and free accounts"],
     ["Stack", "Python, FastAPI, React, TypeScript, Cloudflare Pages, Functions and D1"],
-    ["Hard rule", "Read-only. It holds no wallet and no keys, so it cannot trade."]
+    ["Hard rule", "Read-only. No wallet and no private key exist in it, so it cannot trade."]
   ],
   "links": [
     ["ruqora.trade", "https://ruqora.trade"],
@@ -21,14 +21,14 @@
 <section>
 <h2>The problem</h2>
 <p>New Solana tokens live and die in minutes. A rug pull, where the creator drains the pool, can be over before a cached market API has updated. Ruqora began with a bot that reported a token as healthy just before it was rugged, and with the question of why.</p>
-<p>There were two causes. The market API behind the old bot was cached: polled every two seconds, it returned identical data for ten cycles in a row. And a single snapshot cannot show a trend. A pool holding $30k looks the same whether that money is arriving or leaving.[[n: Ruqora engineering notes. Measured directly against the API; its aggregates moved every 20–30 seconds.]]</p>
+<p>There were two causes. The market API behind the old bot was cached: polled every two seconds, it returned identical data for ten cycles in a row. And a single snapshot cannot show a trend. A pool holding $30k looks the same whether that money is arriving or leaving.[[n: Private: Ruqora engineering notes, measured against the API. Its aggregates moved every 20–30 seconds. I can show the record on request.]]</p>
 </section>
 
 <section>
 <h2>The approach</h2>
 <p>Where a pool's reserves live in the pool account, Ruqora reads them from the chain itself, every watched pool in one batched request. That takes well under a second whether the watchlist holds ten tokens or ninety, which is what makes a fast loop affordable.</p>
-<p>Once a token has a history, it is judged against that history: how far the pool has fallen from its peak, how much left in the last minutes, whether buys arrive with no sells. A pool that is 40% drained is dying even while its absolute liquidity still looks healthy. New launches have no history yet, so they are judged on different evidence: the creator's record on earlier launches, real inflow, and the structure of the launch itself.</p>
-<p>One live example shows why structure matters. A token from a creator with a strong record had 258 transactions in its creation slot, and its top ten holders owned 90% of the supply. Creator reputation alone would have ranked it highly. Ruqora scored it zero.[[n: Ruqora engine documentation, “Launch forensics”, from a live run.]]</p>
+<p>Once a token has a history, it is judged against that history: how far the pool has fallen from its peak, how much left in the last minutes, whether buys arrive with no sells. A pool that has lost 40% of its peak liquidity is in trouble even while the absolute number still looks healthy. New launches have no history yet, so they are judged on different evidence: the creator's record on earlier launches, real inflow, and the structure of the launch itself.</p>
+<p>One live example shows why structure matters. A token from a creator with a strong record had 258 transactions in its creation slot, and its top ten holders owned 90% of the supply. Creator reputation alone would have ranked it highly. Ruqora scored it zero.[[n: Private: Ruqora engine documentation, “Launch forensics”, from a live run. Available on request.]]</p>
 
 <figure class="diagram" aria-labelledby="fig-ruqora">
 <svg viewBox="0 0 640 300" role="img" aria-labelledby="fig-ruqora-t">
@@ -50,19 +50,19 @@
 <section>
 <h2>A model that corrects me</h2>
 <p>Every threshold started as a hand-written guess. Ruqora records what it predicted, settles the outcome later, and re-weights its own signals with a method simple enough that every weight is a readable number. With no data, it falls back exactly to the previous behaviour.</p>
-<p>It has already overruled me. A creator tier I had written as a positive signal went 0 wins in 27, and the model now weighs it negatively.[[n: Ruqora engine documentation, “It learns from its own mistakes”.]]</p>
+<p>It has already overruled me. A creator tier I had written as a positive signal went 0 wins in 27, and the model now weighs it negatively.[[n: Private: Ruqora engine documentation, “It learns from its own mistakes”. Available on request.]]</p>
 </section>
 
 <section>
 <h2>A status that tells the truth</h2>
-<p>Every page shows a status line that repeats what the back end reports about itself. One day it read “Signal Degraded” on every page, and visitors took it for an outage. Hiding the label would have removed the symptom and kept the problem. So I read the health endpoint forty times, fifteen seconds apart, and found three separate causes. Two were false alarms and were fixed that day. The third was a real condition, and it is now the only thing the status reports.[[n: <a href="https://github.com/Moroccaned/ruqora-fintech-showcase/blob/main/cases/CASE-01-status-degraded.md">CASE-01: “Signal Degraded” on every page</a>, 26 November 2026.]]</p>
+<p>Every page shows a status line that repeats what the back end reports about itself. One day it read “Signal Degraded” on every page, and visitors took it for an outage. Hiding the label would have removed the symptom and kept the problem. So I read the health endpoint forty times, fifteen seconds apart, and found three separate causes. Two were false alarms and were fixed that day. The third was a real condition, and after the fix it was the only remaining reason for amber.[[n: <a href="https://github.com/Moroccaned/ruqora-fintech-showcase/blob/main/cases/CASE-01-status-degraded.md">CASE-01: “Signal Degraded” on every page</a>, 26 November 2026.]]</p>
 <p>A status that is always amber teaches people to ignore it, and then a real outage goes unnoticed.</p>
 </section>
 
 <section>
 <h2>Honest limits</h2>
 <ul class="limits">
-<li>It catches a drain while it happens, within seconds. It does not predict a rug before it starts.</li>
+<li>It is built to catch a drain while it happens. It does not predict a rug before it starts.</li>
 <li>Pools whose reserves live outside the pool account have no on-chain fast path. Ruqora says so and falls back to market data for those.</li>
 <li>Bundle detection is strong evidence of a bundle. It does not prove the buyers were the creator's own wallets.</li>
 <li>A clean result is not a safe token, and nothing on Ruqora is financial advice.</li>
@@ -71,5 +71,5 @@
 
 <section>
 <h2>Operations</h2>
-<p>Ruqora runs as an always-on service. Every server change ships as a package with an install script, a verification script and a byte-for-byte rollback script, and is watched for a fixed period after install. Guests get three free investigations, a limit enforced on the server rather than in the browser.[[n: <a href="https://github.com/Moroccaned/ruqora-fintech-showcase">Ruqora case study</a>, “What the platform does” and “Architecture”.]]</p>
+<p>Ruqora runs as an always-on service. Every server change ships as a package with an install script, a verification script and a byte-for-byte rollback script, and is watched for a fixed period after install. Guests get a small free allowance of investigations, enforced on the server rather than in the browser.[[n: <a href="https://github.com/Moroccaned/ruqora-fintech-showcase">Ruqora case study</a>, “What the platform does” and “Architecture”.]]</p>
 </section>
